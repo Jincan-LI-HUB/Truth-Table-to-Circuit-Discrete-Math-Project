@@ -5,6 +5,8 @@ The primary whole-system experiment pairs each method on the same 25 Stage~1 and
 
 All four methods passed the evaluator, including its functional check, and met 50/50 delay targets and runtime limits in each repeat. The archived independent checker exhaustively replayed each V2 netlist, covering 100/100 V2 observations. The matched archive supplies evaluator evidence for the other methods. The course workbook provides an external baseline aligned by bank and case. Evaluator correctness, independent replay and execution conditions are undocumented for that baseline. Its runtime comparisons are descriptive.
 
+The archive also records cold builds and 22 upstream tests. The historical three-method 300-observation archive and the upstream package's separate public repeats and stress families retain their own run identities \cite{integrationaudit,stage2integration}.
+
 \subsection{Course Baseline Comparison}
 For positive baseline values \(B_i\) and method values \(M_i\), write \(r_i=M_i/B_i\). The ratio of sums weights each case by baseline scale. The geometric mean weights each case equally in log space:
 \begin{align}
@@ -14,27 +16,102 @@ R_{\rm geo}&=\exp\!\left(\frac{1}{N}\sum_i\log r_i\right).
 \end{align}
 We form ADP per case as \(A_iD_i\) before aggregation. ADP describes a physical trade-off and the grading formula is undisclosed. Geometric means use defined strictly positive ratios. The complete local comparison has \(N=50\) for each metric and solver, with a zero baseline handled as an undefined ratio.
 
-\IfFileExists{benchmark_statistics.tex}{\input{baseline_discussion.tex}}{%
-The authorized local edition contains the derived course-baseline findings, figures and results tables.}
+\input{baseline_discussion.tex}
 
 \subsection{Stage 1-to-Stage 2 Improvement}
-In the two same-host repeats V2 reduces summed area by about 22.6\% versus V1, with 36 and 35 casewise area improvements. The timing target is met on all cases by both. \IfFileExists{benchmark_statistics.tex}{\MatchedEvolution}{} The switch from full-network comparison to a portfolio that also tests mixed roots and local resynthesis expands the available choices. The measurements describe the combined method and search policy. They cannot assign an individual case's gain to a particular pass.
+In the two same-host repeats V2 reduces summed area by about 22.6\% versus V1, with 36 and 35 casewise area improvements. The timing target is met on all cases by both. \MatchedEvolution{} The switch from full-network comparison to a portfolio that also tests mixed roots and local resynthesis expands the available choices. The measurements describe the combined method and search policy. They cannot assign an individual case's gain to a particular pass.
 
-\subsection{Whole-System Trade-offs}
-Each independent method and V2 has lower summed area and synthesis time than V1 in both repeats. Among these three observed operating points, J51 has the shortest summed time, V2 the smallest area, and R10.0 lies between them (Fig.~\ref{fig:systems}). V2 uses about 14.4\% less area than R10.0 and 2.14--2.20 times its summed runtime. The release prioritizes smaller feasible circuits at the cost of more synthesis work. The area/time comparison omits memory, delay margins, and per-case limit exposure.
+\begin{table*}[!tb]
+\caption{Matched evaluation by method and repeat. The area and delay columns sum across the 50 public circuits. Runtime is summed in seconds. Check counts are evaluator PASS, target met and positive runtime-limit met. Max \(t/L\) is the largest per-case fraction of the time limit.}
+\label{tab:matched}
+\centering
+\begin{tabular}{@{}clrrrrrrr@{}}
+\toprule
+Repeat & Method & Area & Delay & Runtime (s) & PASS & Target met & Time met & Max \(t/L\) \\
+\midrule
+\MatchedOverviewRows
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Whole-System Operating Points}
+In both repeats, J51, R10.0 and \F{} each use less summed synthesis time and less summed weighted area than Z1 (Table~\ref{tab:matched} and Fig.~\ref{fig:systems}A). Among these three observed nondominated points, increasing total runtime comes with lower total area. Integrated Final has the lowest area of the four, J51 the lowest summed runtime, and R10.0 lies between them. This dominance comparison is limited to these two summed metrics and these measured operating points. It excludes memory, per-instance limit exposure, and circuit-delay margins, and does not imply an official score.
 
 \begin{figure*}[!tb]
-\centering\includegraphics[width=.92\textwidth]{phase_c_systems.pdf}
-\caption{Matched repeat~1. The left panel shows summed area and synthesis time for all four methods. Its front is defined only on those two measured axes. The right panel shows the casewise distribution of target minus delay for the same 50 inputs per solver.}
-\Description{The first plot compares four measured area and runtime points. The second compares the cumulative distributions of delay slack.}
+\centering\includegraphics[width=\textwidth]{phase_c_systems.pdf}
+\Description{Area and summed runtime operating points appear alongside a cumulative distribution of per-case target slack.}
+\caption{Matched repeat 1. A relates summed synthesis time and weighted area. The dashed line connects the nondominated measured points in these two metrics only. B gives the empirical cumulative distribution of per-case integer slack across the same 50 cases per solver.}
 \label{fig:systems}
 \end{figure*}
 
-V2 has at least one unit of slack in both repeats. Z1, J51 and R10.0 reach exactly zero on 11, two and six cases, respectively. V2's median slack is 4 units, versus 7 for R10.0 and 10 for J51. Against R10.0 the V2 delay is lower/equal/higher on 12/16/22 cases in each repeat. Thus a protected minimum and a lower typical margin coexist. V2 uses at most 51.94\% and 51.95\% of a public time limit, compared with 63.04\% and 67.52\% for V1. J51 uses 97.92\% and 96.93\% on S2-016, which timed out during a separate interrupted diagnostic. Direct median/maximum RSS is 7,742/58,912 KiB for V2 and 12,124/75,564 KiB for R10.0. The separate RSS observations are not measures of RAM-limit utilization \cite{integrationaudit}.
+Relative to Z1, \F{} saves 254,637 and 254,277 area units (22.6\% in each repeat), with 36 and 35 casewise wins. Relative to R10.0 it saves 146,734 and 146,628 (14.4\%) and wins on 43 of 50 cases in each repeat. The first repeat's R10.0 comparison goes from 525,582 to 493,224 on Stage~1 (6.2\% lower) and 493,965 to 379,589 on Stage~2 (23.2\% lower). Against Z1 the corresponding reductions are 16.2\% and 29.5\%. Bank percentages are changes in sums, giving each case weight proportional to its comparator area.
 
-% INSERT_HISTORICAL
+\begin{figure*}[!tb]
+\centering\includegraphics[width=\textwidth]{phase_c_contributions.pdf}
+\caption{Absolute contributions relative to R10.0, matched repeat 1. Case rank is by descending signed savings in both A and B. Blue denotes Stage~1 and teal Stage~2 in A and C. Rust triangles identify the negative contributions, which are small on the overall area scale.}
+\Description{Ranked signed area gains, the cumulative share of gross positive savings, and stage-level net savings compare Integrated Final with R10.0.}
+\label{fig:contributions}
+\end{figure*}
 
-\subsection{Limitations and Generalization}
-The matched comparisons hold the host, evaluator and cases fixed, while the search budgets and candidate families differ. The earlier cap trial ran under competing load. There is no iso-budget whole-system experiment that separates architecture from allocation effects. Historical controlled contrasts identify changes only for their original incumbents and policies.
+\subsection{The absolute savings are concentrated}
+Let \(s_i=A_i(\mathrm{R10.0})-A_i(\mathrm{Integrated\ Final})\). In repeat 1 the 43 improvements contribute \(\sum_i[s_i]_+=147{,}385\) units. The six regressions offset \(\sum_i[-s_i]_+=651\), leaving \(146{,}734\) net and one tie. The three largest contributions (Stage~2 cases 005, 013 and 011) sum to \(89{,}530\), or \(60.75\%\) of \emph{gross positive} savings. Wide casewise improvement and a concentrated absolute gain therefore coexist. Stage~1 contributes \(32{,}358\) net and Stage~2 contributes \(114{,}376\), or \(77.95\%\) of the \emph{net} total. Figure~\ref{fig:contributions} shows the two denominators and their corresponding distributions.
 
-Separate generated validation reached 55/56 delay targets and post-freeze tests reached 28/28. The two sets comprise 72 generated networks and 12 observations of repeated exact-delay controls. For seed~711413, case~003, the release attains delay 28 against target 27. A verified witness attains delay 27 at area 550 and was exhaustively checked on 16,384 assignments. Six alternative searches still reached delay 28. These measurements establish a feasible target beyond this release's achieved search coverage \cite{stage2integration,integrationaudit}.
+In repeat 2 the same three cases contribute the same \(89{,}530\) units, now \(60.79\%\) of gross savings \(147{,}279\). The penalty remains \(651\); Stage~1 and Stage~2 contribute \(32{,}358\) and \(114{,}270\) net, respectively. The rankings at the top, aggregate balance and dominance of the Stage~2 bank persist across these two repeats.
+
+\subsection{Circuit delay, runtime and memory}
+All matched circuits met their targets. In both repeats, \F{} eliminates zero slack across these cases, whereas Z1, J51 and R10.0 meet their targets exactly on 11, two and six cases, respectively. Its median slack is four units versus seven for R10.0 and ten for J51 (Fig.~\ref{fig:systems}B). A positive minimum can therefore coexist with smaller typical headroom. Its median and maximum circuit delays are 50 and 85, versus 48.5 and 73 for R10.0. Individual delays are lower/equal/higher than R10.0 on 12/16/22 cases in each repeat. In each repeat, nine cases improve both weighted area and circuit delay, twelve reduce area at equal delay, and twenty-two reduce area with higher delay. The 22 slower circuits still meet their individual delay targets.
+
+\begin{figure*}[!tb]
+\centering\includegraphics[width=\textwidth]{phase_c_resources.pdf}
+\caption{Resource use on 50 matched inputs. Left and center show Integrated Final divided by each comparator for elapsed synthesis time and direct-process peak RSS, respectively, with paired medians marked by diamonds. RSS comes from separate process measurements. Right shows the per-case fraction of the input time limit used by each solver, with diamonds marking the maxima. Timing panels use repeat 1.}
+\Description{Paired runtime and direct process peak RSS ratios appear beside per-case shares of the positive runtime limit.}
+\label{fig:resources}
+\end{figure*}
+
+\F{} uses 32.350 and 32.243 seconds in total versus R10.0's 14.736 and 15.047 seconds. Per-case median runtime ratios are \(2.316\times\) and \(2.262\times\); ratios of sums are \(2.195\times\) and \(2.143\times\). Against Z1, those are \(0.532/0.529\times\) and \(0.871/0.873\times\), respectively. The ratio of sums weights slower comparator cases more heavily. Figure~\ref{fig:resources} shows the casewise spread behind these summaries. Direct median/maximum RSS are 7,742/58,912 KiB for \F{} and 12,124/75,564 KiB for R10.0.
+
+J51 had the lowest summed runtime in the completed matched repeats, but Stage~2 case 016 reached 97.92\% and 96.93\% of its limit. It timed out on that case in the interrupted diagnostic preceding the completed benchmark. The older research batch likewise records 49/50 J51 PASS per repeat. Figures and tables for the completed matched experiment include all four methods on all 50 cases; the interrupted and historical failures retain their separate denominators.
+
+\begin{figure*}[!tb]
+\centering\includegraphics[width=\textwidth]{phase_c_tradeoffs.pdf}
+\caption{Area--delay trade-offs for all 50 cases in matched repeat 1. Both axes are Integrated Final minus R10.0. Leftward means less area and downward means shorter delay. B divides the area change by the case's R10.0 area. Diamonds mark the four cases discussed in the text.}
+\Description{R10.0 is the reference in both panels. The first shows absolute area and delay changes and the second replaces absolute area by relative area.}
+\label{fig:tradeoffs}
+\end{figure*}
+
+The largest area win, Stage~2/005, goes from \(102{,}889\) to \(60{,}744\) at delay \(68\) in both circuits. Stage~2/013 saves area (\(115{,}706\to82{,}364\)) with a two-unit delay increase (\(66\to68\)). Stage~2/011 saves \(14{,}043\) area units with delay \(62\to78\), leaving one unit of slack against target \(79\). Conversely, Stage~1/023 gains seven delay units (\(22\to15\)) at an area increase of \(125\to202\). Figure~\ref{fig:tradeoffs} locates all four within the bank distributions. Stage~1/023's \(61.6\%\) area regression looks large in percentage space while adding only 77 units to the aggregate. All four use more synthesis time in the integrated run. Their area and delay values and the direction of their runtime changes persist in repeat 2. The archived end-to-end results cannot identify which internal passes caused individual changes.
+
+\subsection{Controlled Historical Ablations}
+\label{sec:history}
+\begin{figure*}[!tb]
+\centering\includegraphics[width=\textwidth]{phase_c_ablations.pdf}
+\caption{Historical independent ablations. A shows the R8.6 factorial on a common first-repeat baseline. The with-reclaim and without-reclaim lines coincide. The separate extra-Shannon trial saved 20 units. B contrasts R9.1 improvement frequency and net magnitude against its frozen control. C compares R10.1 last-pass policies with R10.0 in paired time and weighted area. Each median uses 100 case--repeat pairs.}
+\Description{Panels show the R8.6 SOP quota and reclamation factorial, the R9.1 frequency and magnitude contrast, and the R10.1 policy trade-off.}
+\label{fig:ablations}
+\end{figure*}
+
+The early Stage~2 investigations separated search feasibility from optimization strength. R7's selected Stage~2 record had 24/25 passes and targets, while the R7.1 guard restored 25/25. R8.1 then asked whether bounded truth-signature rewriting could find opportunities beyond syntax-driven transformations. The selected reverse policy recorded Stage~2 area \(497{,}509\) and delay sum \(1{,}158\), versus \(508{,}535\) and \(1{,}101\) at the earlier R7.2 checkpoint. Those are separate historical campaigns. The trade-off prompted controlled comparisons of how much search to spend and where to spend it \cite{stage2trial}.
+
+The R7.1 guard also exposed what budget protection can cost. The trial log records Stage~1 case~020 at area 777 and delay 32 under the guarded path, versus 766 and 30 on the corresponding legacy path. Protecting execution feasibility can suppress a useful alternative. Later, the archived generated-family totals of the three frozen R8.7 policies tied even though the public bank retained the extra-SOP advantage. These are different runs and input distributions. Together they motivate protecting a complete incumbent and testing both coverage and transfer, rather than selecting a policy from one aggregate \cite{stage2trial}.
+
+R8.6 tested two bounded cut searches against a common incumbent. One factor \(q\) gave the SOP branch additional eligible roots, and the other \(t\) reclaimed unused nominal time. Let \(S(q,t)\) be the sum of area saved against the same baseline in the first 50-case repeat. Its four cells were \(S(0,0)=0\), \(S(1,0)=2844\), \(S(0,1)=0\) and \(S(1,1)=2844\). The two contrasts at baseline and the interaction were
+\begin{align*}
+ S(1,0)-S(0,0)&=2844,\\
+ S(0,1)-S(0,0)&=0,\\
+ S(1,1)-S(1,0)-S(0,1)+S(0,0)&=0.
+\end{align*}
+A separate reversal that gave extra roots to Shannon saved only 20. In this workload, exposing additional SOP roots changed the result while reclaiming time at fixed quota did not. A quota can determine when work finishes even if nominal time remains. The result motivated prioritizing coverage within a bounded budget. It does not generalize to a search without the same incumbent, quotas and candidate families \cite{stage2trial}.
+
+R9.1 asked where to spend a final, small search window. Against its frozen control, the signature-indexed library improved area on 15 cases, repeated SOP on 8, and repeated Shannon on 5. Their net weighted savings were 663, 1,587 and 879 respectively. Counts capture frequency, while net savings include magnitude and any regressions. Hence the library's broader coverage was weaker under the aggregate area objective, and the independent R10.0 release kept Repeat SOP. This decision explains the provenance of the SOP settings, not a universal ordering of the three methods \cite{stage2trial}.
+
+R10.1 varied the last-pass policy around R10.0's operating point. Each variant was compared on 100 matched case--repeat observations. To express area per 50 cases, the two-repeat sum of the area penalty is divided by two. Figure~\ref{fig:ablations} pairs that penalty with the median of the observed per-case runtime ratios. Turning the pass off bought some runtime at the largest area penalty among these alternatives. Capping root coverage produced smaller time changes, and the 45-ms policy was slightly slower in median paired runtime. The historical decision retained the existing setting because the lower caps did not deliver a convincing joint gain on this workload \cite{stage2trial}.
+
+Integrated Final inherits the exact cut mapper and guarded SOP settings and uses them once on its own incumbent. The R8.6 competing branches and the standalone R10.0 repeat-after-search controller belong to the independent experiments. Earlier integrated snapshot measurements found 3,165 area units saved by SOP on 17 public cases and five by shared factors on two. These within-snapshot comparisons show opportunities on their respective starting networks. The gains need not compose because a prior rewrite changes which gates are live and which cut frontiers are available \cite{integrationaudit}.
+
+\subsection{What the matched comparison can explain}
+Architecture changes introduce new attainable circuits through cone mixing and timing-oriented decomposition. Parameter tuning, such as a root cap, changes how much of an existing alternative family is examined. Resource allocation changes which searches get time and how many candidates finish, even when the families and their nominal root caps agree. The earlier cap trial under competing load motivated the larger cap, but it supplies no controlled estimate of the cap's effect. The matched comparison evaluates the complete solver at its chosen operating point. It lacks an iso-budget comparison to separate these explanations for the improvement \cite{integrationaudit}.
+
+\subsection{Stress evidence and a remaining timing miss}
+The upstream freeze record lists 168/168 targets on the development banks, 55/56 on four designated validation banks, and 28/28 on two banks generated after the final ZIP freeze. The four validation banks were prospective in one snapshot and labeled development in the later extended-window snapshot. The freeze grouping preserves their upstream designation. Across the six banks, 83/84 targets were met in 72 generated networks and twelve observations of two repeated exact-delay controls. Seed 711413 case 003 remains late: \F{} area 2,105 and delay 28 against target 27. The generating witness has area 550 and delay 27, verified over all 16,384 assignments. Six recorded alternate searches also reach delay 28. This is a demonstrably feasible target that the released search did not attain.
+
+The public suite establishes observed feasibility for its released inputs. The generated witness shows that correct construction and guarded timing search do not imply that the search will find every feasible realization. Hidden-case results remain unverified.

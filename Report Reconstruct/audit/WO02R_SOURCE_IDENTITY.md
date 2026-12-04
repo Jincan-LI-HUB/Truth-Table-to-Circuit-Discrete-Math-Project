@@ -1,0 +1,7 @@
+# WO-02R source-identity audit
+
+The [original course repository checkpoint](https://github.com/Jincan-LI-HUB/Truth-Table-to-Circuit-Discrete-Math-Project/tree/4e3fd485081f7a3dd4a23a54cbd5aa52db7d9587) is 4e3fd485081f7a3dd4a23a54cbd5aa52db7d9587. The complete original IEEE source and protected copy match after newline normalization. The canonical matched dataset and Stage 1 palette agree byte for byte. WO-01 and WO-02 remain at 5cb81651ea4b0e5502aa913f0bdf2359cdfaae17 and b8ef6672018e60b6b54c4ecf245f2151a8fbbfd5.
+
+The recheck verified all 28 recorded local source hashes for Z1, J51, R10.0 and Integrated Final. The 400 matched observations remain distinct from the 300 observations in the earlier research cohort. The reconstructed local release ZIP remains identical to the WO-02 reconstruction. Each of its 12 payload files matches the protected source and the [Integrated Final pin](https://github.com/zdu881/UFUG2106-Project/tree/59e33505616d127fc06a63580ca3ae3c34d1da72). No submitted Canvas package or receipt was available. The [digest register](WO02R_SOURCE_CHECK.json) gives the original relative paths and exact SHA-256 values without republishing the raw inputs or release ZIP.
+
+The source hierarchy is the frozen original manuscript, the original repository's implementations and experiments, the Trial Log, WO-01 verified course-baseline evidence, and WO-02 editorial and ACM work. The later portfolio is outside this reconstruction's evidence chain.

@@ -1,0 +1,21 @@
+{
+  "pages": 25,
+  "appendix_starts": {
+    "Complete Course Benchmark Results": 18,
+    "Four-Method Matched Case Tables": 20,
+    "Course Baseline Distribution Supplement": 24
+  },
+  "references_start": 17,
+  "proof_count": 3,
+  "algorithm_count": 4,
+  "inherited_figures": 13,
+  "baseline_figures": 4,
+  "course_rows": 50,
+  "four_method_rows": 100,
+  "matched_observations": 400,
+  "warnings": [
+    "Package microtype Warning: Unable to apply patch `footnote' on input line 31.",
+    "Package epstopdf Warning: Shell escape feature is not enabled."
+  ],
+  "pdf_sha256": "0cfa52c7f409c2431db8d76a6298c2336c88addfc29078750795728bf6d6e9a8"
+}

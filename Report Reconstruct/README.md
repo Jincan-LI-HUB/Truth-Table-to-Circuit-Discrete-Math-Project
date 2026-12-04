@@ -1,17 +1,11 @@
-# Course report reconstruction checkpoints
+# Truth Table to Circuit — Review Gate 2R
 
-## WO-02 mathematical and ACM review
+[Complete ACM report (PDF)](report/main.pdf) · [Complete LaTeX source](report/main.tex) · [Reproduction instructions](REPRODUCIBILITY_WO02R.md)
 
-- [ACM manuscript source](report/main.tex)
-- [Mathematical preservation matrix](audit/MATHEMATICAL_PRESERVATION_MATRIX.md)
-- [Public review audit and access limits](audit/WO02_PUBLIC_REVIEW.md)
-- [Source assembly](scripts/assemble_wo02.py)
+The comprehensive edition restores all thirteen inherited figures and the full four-method case appendix. The course-baseline analysis and case tables form a separate evidence layer. The original course repository and prior two review checkpoints remain in history.
 
-The public edition compiles from this repository's Report Reconstruct/report directory with latexmk -pdf main.tex. It uses the original repository's mathematical figures by relative path. The authorized local edition supplies the baseline-only evidence, extended audit and benchmark tables.
-
-## WO-01 methods checkpoint
-
-- [WO-01 public review audit](audit/PUBLIC_REVIEW_AUDIT.md)
-- [Data reconstruction](scripts/reconstruct.py)
-- [Exploratory analysis](scripts/explore.py)
-- [Python dependencies](scripts/requirements.txt)
+- [Completion and open review questions](audit/WO02R_COMPLETION_REPORT.md)
+- [Content reconciliation and figure inventory](audit/WO02R_CONTENT_RECONCILIATION.md)
+- [Mathematical preservation and finding resolution](audit/WO02R_FINDING_RESOLUTION.md)
+- [Build and visual inspection](audit/WO02R_BUILD_AUDIT.md)
+- [Publication manifest and input scope](audit/WO02R_PUBLICATION_MANIFEST.md)

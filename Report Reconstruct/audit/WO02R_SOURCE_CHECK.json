@@ -1,0 +1,79 @@
+{
+  "original_commit": "4e3fd485081f7a3dd4a23a54cbd5aa52db7d9587",
+  "verified_inputs": {
+    "Stage 2 Formal Report/main.tex": {
+      "frozen": "562f327d3693968f77e9e9debf4402420f0bda2b12fb3be3e75b93858764b6b8",
+      "local": "3a0f3f88416499dc29e4581f33061fde65ed800858cfa50a9c29ddfc725d5e84",
+      "exact": false
+    },
+    "Final_Submission_by_Zeyun_DU/integration/data/matched_case_metrics.csv": {
+      "frozen": "8800e2d9703e52c963bb9898a8958d26b28c92b873398723bee1081763765bc0",
+      "local": "8800e2d9703e52c963bb9898a8958d26b28c92b873398723bee1081763765bc0",
+      "exact": true
+    },
+    "UFUG2106_Stage1_Writing_v1_0/shared/palette.tex": {
+      "frozen": "164d7e1a87447cd0e38a7f073bb62c89ca942ba5754a060211e71e647a8fc7e4",
+      "local": "164d7e1a87447cd0e38a7f073bb62c89ca942ba5754a060211e71e647a8fc7e4",
+      "exact": true
+    }
+  },
+  "matched_source_hashes": {
+    "Z1": {
+      "Stage 2 Formal Report/UFUG2106_Final_Algorithm_Audit_v1/stage1_zeyun/UFUG2106_Stage1/src/synth.cpp": "cd31f7d2a0540c85dc32277ad97fda0e221e769d323ea4adfec8b69916584550"
+    },
+    "J51": {
+      "Stage1_Freeze_Round5.1_Verified/source_snapshot/src/synth_round51.cpp": "cf90d0b110e6f45d1d508db351c95f10e7d704824fc34e17e6a5f5b783e20759",
+      "Stage1_Freeze_Round5.1_Verified/source_snapshot/src/algebraic_mapper.hpp": "33d9d02a4fe2cbb14934e334bb8433260e9763541b6f78fcbd969b2e88220667",
+      "Stage1_Freeze_Round5.1_Verified/source_snapshot/src/polarity_mapper.hpp": "46e8183e644071ca45792499bb6e3961dacda9e0243a98071e409473419e375a",
+      "Stage1_Freeze_Round5.1_Verified/source_snapshot/src/typed_netgraph.hpp": "55030bc9a51ff435e15285c0e9cb36db4032625a45b42993d4f1434290e04950"
+    },
+    "R10.0": {
+      "UFUG2106_Round10_0_Delivery/submission/synth.cpp": "8c863f1a1c9555ae571948a0424c25642c29c9a9f98f1f3e5f193c6b20f5b15d",
+      "UFUG2106_Round10_0_Delivery/submission/algebraic_mapper.hpp": "33d9d02a4fe2cbb14934e334bb8433260e9763541b6f78fcbd969b2e88220667",
+      "UFUG2106_Round10_0_Delivery/submission/polarity_mapper.hpp": "46e8183e644071ca45792499bb6e3961dacda9e0243a98071e409473419e375a",
+      "UFUG2106_Round10_0_Delivery/submission/r81_cut.hpp": "6309a74da44fc06ee6cb0528911a5b704a1e0db25361ea381488aca287f3144a",
+      "UFUG2106_Round10_0_Delivery/submission/r821_resource.hpp": "b621c9485682786d2d1e582bc8196108fb192b84b1ac529da8a6ed5a24ddd466",
+      "UFUG2106_Round10_0_Delivery/submission/r82_archive.hpp": "56d4b45774a14e8206c4123f454e0c788da685c62cd656f108f668dc9e50c196",
+      "UFUG2106_Round10_0_Delivery/submission/r82_cut.hpp": "8aecf8da224cc29db6734e17d2f69d258d6945ef3d073b8eac63c8177805a04d",
+      "UFUG2106_Round10_0_Delivery/submission/r83_cut.hpp": "1b73f532e69ee16ef6e04c66bb246f0c152e572e1849096527b8f2da8863d8b1",
+      "UFUG2106_Round10_0_Delivery/submission/r84_cut.hpp": "f418aac71ac8fa4ca8a07b890a7ca846317e4ae41bf8da28f24cb7ed66d90602",
+      "UFUG2106_Round10_0_Delivery/submission/r8_structural.hpp": "5bb7e3c54197e9b7769c85f0b35bbc93591860c134f30950ac33144620069600",
+      "UFUG2106_Round10_0_Delivery/submission/r90_stream.hpp": "0cfd025130792b189d4d895e03f1365858f445ab661000a278550f54d9ad7953",
+      "UFUG2106_Round10_0_Delivery/submission/r91_library.hpp": "3c15573b085a5de221b277e874ab7ad3bbedc8e513a54e4d437a02155cf7fae2",
+      "UFUG2106_Round10_0_Delivery/submission/typed_netgraph.hpp": "55030bc9a51ff435e15285c0e9cb36db4032625a45b42993d4f1434290e04950"
+    },
+    "Integrated Final": {
+      "Final_Submission_by_Zeyun_DU/src/synth_stage2.cpp": "dacee2c609da53ccdf8a29457a9b3a982d7fb1e5df99a5d041ec65be83762a3d",
+      "Final_Submission_by_Zeyun_DU/src/round51/algebraic_mapper.hpp": "e381d95ecf41a183292ee114a4f43ef856965d7f7a97d400a675ab6e0b74a21f",
+      "Final_Submission_by_Zeyun_DU/src/round51/cofactor_timing.hpp": "b7b0fd40c76c2d342fb353ecc387cee3f8a5a1869ec4346458b7b4e2d0b6954f",
+      "Final_Submission_by_Zeyun_DU/src/round51/critical_cuts.hpp": "9f00cba3d1b84eff861e57156e7b8bf3cbc855234daa87ed611e86b43c299cd7",
+      "Final_Submission_by_Zeyun_DU/src/round51/polarity_mapper.hpp": "df535616c6c8546abcc288c359c96a46cc25e53973b1df001869a7b2eba1a7ef",
+      "Final_Submission_by_Zeyun_DU/src/round51/r84_cut.hpp": "c1ae6e97aea17b1a3a196de4003854b72b5b35419a976f4045cfc8d65a828777",
+      "Final_Submission_by_Zeyun_DU/src/round51/shallow_table.hpp": "09ac8de31343c81fcf9fb7e71fff2acf760d0ccd34762a4dd9c9b0172bfac090",
+      "Final_Submission_by_Zeyun_DU/src/round51/shared_factors.hpp": "23743de2020b13e94ed7577b30f5b7171f9eb12b41b43bb94d4429f0022f2edf",
+      "Final_Submission_by_Zeyun_DU/src/round51/synthesis.hpp": "de7f2a66fa3f5a786477063f55c0c5ecf62955330d20b40aaacc95eb364ea296",
+      "Final_Submission_by_Zeyun_DU/src/round51/typed_netgraph.hpp": "23c404b567bc1430a4b8ea0a110e9d46142d2b98b17e75cb793cb20a09c75472"
+    }
+  },
+  "canonical_and_historical_rows": [
+    400,
+    300
+  ],
+  "upstream_release_commit": "59e33505616d127fc06a63580ca3ae3c34d1da72",
+  "release_payload_sha256": {
+    "releases/stage2/README.md": "d860f665534949fa38b36968e32a63d1336a5a9e6bad5fd902468c37372361e6",
+    "src/round51/ORIGIN.md": "6e0dd393da8c1fc3848c2231a7c4e11c419dd8dce7eada2373e7ef8debb6427c",
+    "src/round51/algebraic_mapper.hpp": "e381d95ecf41a183292ee114a4f43ef856965d7f7a97d400a675ab6e0b74a21f",
+    "src/round51/cofactor_timing.hpp": "b7b0fd40c76c2d342fb353ecc387cee3f8a5a1869ec4346458b7b4e2d0b6954f",
+    "src/round51/critical_cuts.hpp": "9f00cba3d1b84eff861e57156e7b8bf3cbc855234daa87ed611e86b43c299cd7",
+    "src/round51/polarity_mapper.hpp": "df535616c6c8546abcc288c359c96a46cc25e53973b1df001869a7b2eba1a7ef",
+    "src/round51/r84_cut.hpp": "c1ae6e97aea17b1a3a196de4003854b72b5b35419a976f4045cfc8d65a828777",
+    "src/round51/shallow_table.hpp": "09ac8de31343c81fcf9fb7e71fff2acf760d0ccd34762a4dd9c9b0172bfac090",
+    "src/round51/shared_factors.hpp": "23743de2020b13e94ed7577b30f5b7171f9eb12b41b43bb94d4429f0022f2edf",
+    "src/round51/synthesis.hpp": "de7f2a66fa3f5a786477063f55c0c5ecf62955330d20b40aaacc95eb364ea296",
+    "src/round51/typed_netgraph.hpp": "23c404b567bc1430a4b8ea0a110e9d46142d2b98b17e75cb793cb20a09c75472",
+    "src/synth_stage2.cpp": "dacee2c609da53ccdf8a29457a9b3a982d7fb1e5df99a5d041ec65be83762a3d"
+  },
+  "local_zip_sha256": "3ea6244345dcc6cfa760108116a509032218afe1e76499b5f9c138ad6e652ebf",
+  "canvas_status": "Unverified. No uploaded ZIP or Canvas receipt was available for inspection."
+}

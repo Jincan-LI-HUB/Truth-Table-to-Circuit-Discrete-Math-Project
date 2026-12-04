@@ -1,0 +1,36 @@
+\begin{figure}[!tb]
+\centering\includegraphics[width=\columnwidth]{B1_normalized_profile.pdf}
+\caption{Repeat~1 normalized totals and equal-weight geometric means for 50 cases per metric and solver. The dashed line marks parity. The external runtime ratios are descriptive because the course baseline environment is undocumented.}
+\Description{Area, delay, runtime and ADP ratios for V1 and V2 appear as two dot plots with a reference line at one.}
+\label{fig:baselineprofile}
+\end{figure}
+
+\input{benchmark_totals_table.tex}
+
+The workbook delay and runtime values fall within all 50 corresponding numeric limits. Unlike the matched evaluator results, the workbook does not establish functional correctness, a replay method, or the measurement platform. Its runtime values describe an external reference point.
+
+\AreaFinding{} The case counts measure how often a version reduces area. The concentration statistic measures the size of the largest absolute gains relative to all positive gains, before subtracting regressions. V2's gain is broad across cases and concentrated in area units because a modest fractional reduction on a large truth-table circuit can outweigh much larger percentages on small circuits. For example, S2-013 produces the largest absolute V2 saving. On S1-023, area rises from 106 to 202 and delay falls from 20 to 15, so the largest proportional area regression adds only 96 units.
+
+\begin{figure*}[!tb]
+\centering\includegraphics[width=\textwidth]{B4_savings_concentration.pdf}
+\caption{V2 versus the course baseline, repeat~1. A ranks positive gains and divides cumulative gains by their gross total. B uses \(A_{\mathrm{base}}-A_{\mathrm{V2}}\) on the symmetric-log vertical axis and that difference divided by baseline area on the horizontal axis. The stage markers differ in shape. Negative values denote increased area.}
+\Description{A cumulative curve indicates that three cases contribute about three fifths of the gross positive area gain. A scatterplot contrasts signed changes in area units with changes as percentages of baseline.}
+\label{fig:baseline-savings}
+\end{figure*}
+
+\input{wo02r_baseline_findings.tex}
+
+\ADPFinding{} Large baseline ADPs receive larger weights in \(R_{\rm sum}\). For a single case \(r_{\rm ADP}=r_A r_D\). If delay increases, ADP decreases precisely when \(r_A<1/r_D\). Stage~1 case 024 contributes 6,086,110 units of net ADP savings in the matched comparison to the external baseline. Stage~2 case 021 uses less area but delay rises from 40 to 69 against target 70, and its ADP rises from 1,089,480 to 1,532,904. These are different outcomes at compliant operating points. Multiplying pooled area and delay ratios would not compute the total of per-case products.
+
+\RuntimeFinding{} Stage~1 has a V2 runtime geometric mean of 0.990 and a ratio of sums of 1.147. The respective Stage~2 values are 1.065 and 1.199. A small subset of expensive cases can pull the summed runtime away from the typical ratio. The unknown external measurement protocol precludes a matched speed comparison.
+
+\begin{figure*}[!tb]
+\centering\includegraphics[width=\textwidth]{B3_area_delay_tradeoff.pdf}
+\caption{Each panel shows 50 matched repeat~1 circuits relative to the course baseline. The dashed lines mark equal area and delay. Circles and triangles denote the two stages. All plotted circuits meet their individual targets, including circuits above the horizontal parity line. The internal R10.0 comparison uses its own axes and comparator in Fig.~\ref{fig:tradeoffs}.}
+\Description{Two scatterplots compare area and delay ratios across 50 cases per solver, with markers for stage and reference lines at one.}
+\label{fig:baselinetradeoff}
+\end{figure*}
+
+\QuadrantFinding{} Both V2 delay improvements occur in Stage~1. All 25 Stage~2 delays are higher than baseline and satisfy their own targets. V1's four joint outcomes in the same order are 32, 11, 1 and 5, with one further case of higher area and equal delay. These patterns are consistent with minimizing area under case-specific targets. They do not establish that timing recovery caused any given area gain. \RepresentativeFinding{} These case measurements are complete endpoints. Appendix~\ref{sec:baselinesupp} gives the ECDFs, stage and pooled quartiles, and ratio outcomes.
+
+\RepeatFinding{} The V1 area geometric mean is near parity in both repeats (1.001 and 0.998). V2's summed ADP ratio rounds to 0.863 in both repeats, while the geometric means are 1.065 and 1.066. Its median external runtime ratio changes from 0.966 to 0.995. The counts, appendix and CSV separate changes in solver measurements from this fixed external reference.
