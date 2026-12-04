@@ -1,0 +1,40 @@
+\section{Experimental Evaluation and Discussion}
+\label{sec:evidence}
+\subsection{Protocol and Constraint Compliance}
+The primary whole-system experiment pairs each method on the same 25 Stage~1 and 25 Stage~2 inputs, using stage and case as the key. It contains 400 observations across four solvers and two repeats. Both repeats used the official evaluator on one Intel Core Ultra~9 275HX WSL2 host with GCC~13.3 and \texttt{-O2 -std=c++17 -pipe -DNDEBUG}. Repeat~2 reversed the method and bank order. We report repeat~1 as the main comparison and use repeat~2 to check stability. Synthesis runtime is evaluator-reported. GNU \texttt{time} collected peak process RSS in separate runs. The public inputs impose positive time limits and specify no RAM cap \cite{integrationaudit}.
+
+All four methods passed the evaluator, including its functional check, and met 50/50 delay targets and runtime limits in each repeat. The archived independent checker exhaustively replayed each V2 netlist, covering 100/100 V2 observations. The matched archive supplies evaluator evidence for the other methods. The course workbook provides an external baseline aligned by bank and case. Evaluator correctness, independent replay and execution conditions are undocumented for that baseline. Its runtime comparisons are descriptive.
+
+\subsection{Course Baseline Comparison}
+For positive baseline values \(B_i\) and method values \(M_i\), write \(r_i=M_i/B_i\). The ratio of sums weights each case by baseline scale. The geometric mean weights each case equally in log space:
+\begin{align}
+R_{\rm sum}&=\frac{\sum_i M_i}{\sum_i B_i}
+  =\sum_i \frac{B_i}{\sum_j B_j}\,r_i,\\
+R_{\rm geo}&=\exp\!\left(\frac{1}{N}\sum_i\log r_i\right).
+\end{align}
+We form ADP per case as \(A_iD_i\) before aggregation. ADP describes a physical trade-off and the grading formula is undisclosed. Geometric means use defined strictly positive ratios. The complete local comparison has \(N=50\) for each metric and solver, with a zero baseline handled as an undefined ratio.
+
+\IfFileExists{benchmark_statistics.tex}{\input{baseline_discussion.tex}}{%
+The authorized local edition contains the derived course-baseline findings, figures and results tables.}
+
+\subsection{Stage 1-to-Stage 2 Improvement}
+In the two same-host repeats V2 reduces summed area by about 22.6\% versus V1, with 36 and 35 casewise area improvements. The timing target is met on all cases by both. \IfFileExists{benchmark_statistics.tex}{\MatchedEvolution}{} The switch from full-network comparison to a portfolio that also tests mixed roots and local resynthesis expands the available choices. The measurements describe the combined method and search policy. They cannot assign an individual case's gain to a particular pass.
+
+\subsection{Whole-System Trade-offs}
+Each independent method and V2 has lower summed area and synthesis time than V1 in both repeats. Among these three observed operating points, J51 has the shortest summed time, V2 the smallest area, and R10.0 lies between them (Fig.~\ref{fig:systems}). V2 uses about 14.4\% less area than R10.0 and 2.14--2.20 times its summed runtime. The release prioritizes smaller feasible circuits at the cost of more synthesis work. The area/time comparison omits memory, delay margins, and per-case limit exposure.
+
+\begin{figure*}[!tb]
+\centering\includegraphics[width=.92\textwidth]{phase_c_systems.pdf}
+\caption{Matched repeat~1. The left panel shows summed area and synthesis time for all four methods. Its front is defined only on those two measured axes. The right panel shows the casewise distribution of target minus delay for the same 50 inputs per solver.}
+\Description{The first plot compares four measured area and runtime points. The second compares the cumulative distributions of delay slack.}
+\label{fig:systems}
+\end{figure*}
+
+V2 has at least one unit of slack in both repeats. Z1, J51 and R10.0 reach exactly zero on 11, two and six cases, respectively. V2's median slack is 4 units, versus 7 for R10.0 and 10 for J51. Against R10.0 the V2 delay is lower/equal/higher on 12/16/22 cases in each repeat. Thus a protected minimum and a lower typical margin coexist. V2 uses at most 51.94\% and 51.95\% of a public time limit, compared with 63.04\% and 67.52\% for V1. J51 uses 97.92\% and 96.93\% on S2-016, which timed out during a separate interrupted diagnostic. Direct median/maximum RSS is 7,742/58,912 KiB for V2 and 12,124/75,564 KiB for R10.0. The separate RSS observations are not measures of RAM-limit utilization \cite{integrationaudit}.
+
+% INSERT_HISTORICAL
+
+\subsection{Limitations and Generalization}
+The matched comparisons hold the host, evaluator and cases fixed, while the search budgets and candidate families differ. The earlier cap trial ran under competing load. There is no iso-budget whole-system experiment that separates architecture from allocation effects. Historical controlled contrasts identify changes only for their original incumbents and policies.
+
+Separate generated validation reached 55/56 delay targets and post-freeze tests reached 28/28. The two sets comprise 72 generated networks and 12 observations of repeated exact-delay controls. For seed~711413, case~003, the release attains delay 28 against target 27. A verified witness attains delay 27 at area 550 and was exhaustively checked on 16,384 assignments. Six alternative searches still reached delay 28. These measurements establish a feasible target beyond this release's achieved search coverage \cite{stage2integration,integrationaudit}.

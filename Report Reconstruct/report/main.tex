@@ -1,0 +1,499 @@
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{siunitx}
+\usepackage{algorithm,algpseudocode}
+\settopmatter{printacmref=false,printfolios=true}
+\setcopyright{none}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{.84}
+\renewcommand{\textfraction}{.12}
+\setlength{\dbltextfloatsep}{11pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
+\sisetup{group-separator={,},group-minimum-digits=4}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newcommand{\F}{\textsc{Integrated Final}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\clip}[1]{[#1]_+}
+\graphicspath{{../reference/original_report/figures/}{../figures/baseline_comparison/}{../../Stage 2 Formal Report/figures/}}
+\IfFileExists{../reference/palette/palette.tex}{\input{../reference/palette/palette.tex}}{}
+\IfFileExists{benchmark_statistics.tex}{\input{benchmark_statistics.tex}}{%
+  \newcommand{\CourseAbstract}{The course-baseline comparison is available in the authorized local edition.}%
+}
+\title{Truth Table to Circuit: Resource-Aware Multi-Output Synthesis and Timing Recovery}
+\author{Jincan Li}
+\author{Zeyun Du}
+\affiliation{\institution{The Hong Kong University of Science and Technology (Guangzhou)}\city{Guangzhou}\country{China}}
+\renewcommand{\shortauthors}{Li and Du}
+\begin{document}
+\begin{abstract}
+How can a solver explore equivalent Boolean networks under finite compute budgets and still find a small, timing-feasible multi-output circuit? Our approach separates exact Boolean construction from physical gate selection. It ranks completed mapped networks, accounts for the marginal area of shared output cones, and uses cut and cofactor identities to repair late paths. Compared with the submitted Stage 1 solver (V1), Integrated Final (V2) reduces summed area by about 22.6\% in both matched repeats while also reducing total synthesis time. \CourseAbstract{} All V2 circuits met their case-specific targets in both public repeats, with independent exhaustive replay for all 100 observations. A generated circuit misses a demonstrably feasible target by one delay unit. The measurements characterize the complete solvers at their chosen budgets.
+\end{abstract}
+\keywords{Boolean synthesis, binary decision diagrams, shared gate DAGs, cut resynthesis, critical paths, resource-aware search}
+\maketitle
+
+\section{Introduction and Problem Formulation}
+How can we explore equivalent Boolean networks under finite synthesis resources, while reducing weighted area across shared outputs and preserving timing feasibility? Given \(F:\{0,1\}^n\to\{0,1\}^m\), the course task is to emit a topologically ordered network of two-input AND, two-input OR and unary NOT gates that realizes every column of \(F\) \cite{course2026}. Each case prices the three gate types separately for area and delay, and specifies a delay target \(\Delta\) and, when present, computational limits. Functional acceptance, circuit timing and the resources consumed to find the circuit are measured separately.
+
+For output roots \(S\), let \(V(S)\) be the set of reachable gates. With gate area \(a(v)\) and delay \(d(v)\), the network metrics are
+\begin{align}
+ A(S)&=\sum_{v\in V(S)}a(v),\\
+ t(v)&=d(v)+\max_{u\in\operatorname{fanin}(v)}t(u),&
+ D(S)&=\max_{s\in S}t(s).
+ \label{eq:timing}
+\end{align}
+Inputs and the false source have arrival zero. Sets of reachable gates exclude inputs and the false source. A forward topological timing pass and a reverse reachability pass compute the metrics in \(O(V+E+m)\) time. Define
+\(\mathcal F_\tau=\{G:G\text{ is legal},\,G\equiv F,\,D(G)\le\tau\}\).
+The circuit objective is to minimize \(A\) over \(\mathcal F_\Delta\). The synthesis problem is to find good members of that set before computational resources run out. An inexpensive implementation of each output separately need not be an inexpensive implementation of the whole vector.
+
+
+This objective is the design criterion for the solver. The course grading function is undisclosed. Internally, area charges each reachable gate once. The evaluator charges every gate that the program emits. Final reachability pruning drops gates outside the selected cones and topological renumbering emits the survivors, so the two definitions agree on a serialized, pruned candidate.
+
+Three difficulties shape the search. A Boolean function can admit several decision representations, and even one representation can map to physically different circuits. Across outputs, shared gate cost is a union cost, so the area of replacing a cone depends on what the other roots keep alive. Finally, time and memory bound the candidate set the solver actually explores. We first derive the mapping choices, then show how to choose and rewrite shared cones without losing equivalence, and how to allocate part of the search to circuit feasibility.
+
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{phase_c_framework.pdf}
+\caption{Conceptual framework. Boolean equivalence defines the candidate class. Time and memory restrict which members are explored, while the mapped network determines area and timing.}
+\Description{Three levels connect function equality, physical candidate evaluation and bounded search.}
+\label{fig:framework}
+\end{figure}
+
+\section{Mathematical Foundations}
+A Boolean function is a map on assignments, an ordered decision diagram represents that map by cofactors, and an emitted gate DAG realizes it with priced gates. Figure~\ref{fig:framework} separates these layers. The gap between a decision representation and its physical cost motivates generating multiple candidates and measuring them after mapping.
+\subsection{Decision representations and physical mappings}
+If \(f_0=f|_{x_i=0}\) and \(f_1=f|_{x_i=1}\), evaluating either value of \(x_i\) gives Shannon's identity \cite{shannon1949}
+\begin{equation}
+ f=(\neg x_i\land f_0)\lor(x_i\land f_1).
+ \label{eq:shannon}
+\end{equation}
+Recursing under a fixed order constructs a decision graph. A node with identical low and high children is redundant. Interning normalized triples \((i,f_0,f_1)\) merges duplicate subfunctions, and a complemented reference represents the other polarity without a separate decision node \cite{bryant1986}. Induction on the remaining variables proves that each root still represents its original truth-table column. For support size \(s\), a fully expanded decision tree has \(O(2^s)\) nodes before reduction. Reduction can substantially shrink a particular ordering, while the worst case remains exponential.
+
+A generic Shannon node maps to two AND gates, one OR gate and an inverter before simplification, with physical prices and path delays incurred only by the surviving mapped gates. Implication permits further alternatives. If \(f_0\Rightarrow f_1\), Eq.~\eqref{eq:shannon} becomes \(f_0\lor(x_i\land f_1)\), since any extra term at \(x_i=1\) is already covered by \(f_1\). Mux polarity, affine structure, or a factored cover can therefore change the physical graph even with the same order.
+
+\paragraph{Equal decision size can hide different physical costs}
+Under order \(x,y\), both \(x\land y\) and \(x\oplus y\) have two nonterminal decision nodes with complemented references. Their low/high cofactors in \(x\) are \((0,y)\) and \((y,\neg y)\), respectively. For gate areas \((a_\land,a_\lor,a_\neg)=(2,3,1)\), the first maps to area 2. The XOR realization \((x\lor y)\land\neg(x\land y)\) costs 8 before sharing. No network of area at most 2 computes XOR with these prices: it could use at most one AND or only NOT gates, and neither can express that function. Thus even minimum physical area differs for equal decision size. Conversely, a single Boolean function can have multiple maps of different costs under the same decision order. For example, \((x\lor y)\land(x\lor z)\) and \(x\lor(y\land z)\) realize the same function and have areas 8 and 5 under these prices. Order screening alone cannot choose between physical maps of the same decision function.
+
+\subsection{Sharing and the unit of optimization}
+Physical hashing uses an operator and its fanin identities to share structurally equal gates. Boolean equality allows replacement, while structural equality determines which gates are automatically shared in the candidate union. If two roots reach a common gate, its cost appears once in \(A\), even if both timing paths traverse it. When one root changes, some predecessors survive through other outputs. An isolated expression's area therefore has no fixed marginal cost. This is why candidate construction can use small local estimates while promotion uses the complete reachable network. Section~\ref{sec:mix} gives an explicit counterexample.
+
+\subsection{Support as a search signal}
+Write \(f_j\) for output \(j\). Pairing table rows across variable \(i\) gives the exact aggregate difference count
+\begin{equation}
+ I_i=\sum_j\sum_{x_{-i}}
+ \mathbf 1\{f_j(0,x_{-i})\ne f_j(1,x_{-i})\}.
+\end{equation}
+The per-output count is zero precisely when \(i\) is outside that output's support. Ordering by \(I_i\) prioritizes variables that change many entries. It estimates neither emitted area nor timing, both of which depend on how the residual functions map and share. Reading the complete input needs \(\Omega(m2^n)\) bit work. Packing columns into 64-bit words supports the exact counts in \(O(nm\lceil2^n/64\rceil)\) word operations.
+
+\section{Resource-Aware Synthesis Architecture}
+\label{sec:controller}
+The candidate team release is pinned to upstream commit \texttt{59e3350}. The active entry point is \nolinkurl{src/synth_stage2.cpp} in the integration archive \cite{stage2integration,integrationaudit}. Figure~\ref{fig:architecture} and Algorithm~\ref{alg:main} follow this entry point. The independent R10.0 executable retains its own controller.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{phase_c_architecture.pdf}
+\caption{Integrated Final. Solid links in the upper diagram carry candidates to global evaluation. Dashed links show guarded state use, including feedback from the current incumbent to later transformations. The lower strip gives actual sequential execution.}
+\Description{The portfolio feeds completed candidates to a common scorer. A sequential strip shows the gated sequence from initial mapping to final rescue.}
+\label{fig:architecture}
+\end{figure*}
+
+\begin{algorithm}[!t]
+\caption{Integrated controller on completed networks}
+\label{alg:main}
+\footnotesize
+\begin{algorithmic}[1]
+\State Read \(F\), costs and limits; set \(\delta=\max(1,\Delta-1)\)
+\State Build natural-order plain BDD map \(G\); try balance
+\If{no complete \(G\)} \State \Return streamed Shannon network \EndIf
+\If{\(A(G)=D(G)=0\)} \State \Return \(G\) \EndIf
+\State Probe, screen and refine BDD orders within their window
+\If{typed costs supported}
+  \State Run J51 portfolio; compare full and mixed candidates
+\EndIf
+\State Attempt guarded SOP polish and shared-factor candidates
+\State Reconsider compact alternative by working-target rank
+\State Attempt guarded critical repair and compact mixing
+\If{\(D(G)>\Delta\) and rescue guards pass}
+  \State Rebuild eligible late outputs; try finishing repair
+  \State Keep a valid result only for strictly lower \(D\)
+\EndIf
+\State \Return \(G\)
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{From one mapping family to a synthesis portfolio}
+V1 already combines complemented BDDs, sampled influence, seeded order search, multiple weighted physical realizations and associative balancing \cite{stage1submitted}. Its controller ranks complete networks by lateness to the stated target, area and delay. V2 retains the decision-mapping line within a broader controller. It schedules J51 constructions and evaluates both complete networks and mixed output roots. It further expands the candidate space with R10.0's bounded SOP cut rewriting, cross-output factors and timing-oriented decomposition. A compact candidate can preserve a cheaper stated-target-feasible network while the main incumbent pursues an extra unit of slack. The final rescue works at the stated target and opens only on a late incumbent. These are distinct choices about what to explore, how to score the candidates, and when to pay for repair.
+
+\begin{table}[t]
+\caption{Source-grounded V1 and V2 controller comparison.}
+\label{tab:methods}
+\small
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{.18\columnwidth}*{2}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+Decision & V1 (Z1) & V2 (Integrated Final)\\
+\midrule
+Generate & Orders, weighted maps, and balancing & BDD line and imported J51 constructors and mapped refinements\\
+Compare & Completed full networks at \(\Delta\) & Full networks and mixed roots at \(\delta\), with a compact choice tracked at \(\Delta\)\\
+Refine & Mapper-local alternatives and balancing & Bounded SOP cuts and shared factors, then guarded critical cuts and stated-target rescue\\
+Schedule & \(\min(1500,0.60L)\) ms for \(L>0\) & Separate BDD and J51 windows, then guarded refinement windows\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Incumbents, feasibility and the timing reserve}
+The natural-order plain mapping completes a physical network before optional work can replace it. If there is no complete incumbent, the streaming constructor uses natural-order Shannon logic with bounded suffix memoization. This path trades potential duplicate gates for reduced stored synthesis state. A completed zero-area, zero-delay circuit exits immediately.
+
+For the positive integer target \(\Delta\), the solver uses \(\delta=\max(1,\Delta-1)\). Hence \(\mathcal F_\delta\subseteq\mathcal F_\Delta\), with the sets equal when \(\Delta=1\). Working-target ranking compares complete candidates by
+\begin{equation}
+ \rank_{\delta}(G)=\bigl(\clip{D(G)-\delta}, A(G), D(G)\bigr).
+ \label{eq:rank}
+\end{equation}
+Here \([x]_+=\max(0,x)\). The first coordinate reduces lateness to \(\delta\). Within \(\mathcal F_\delta\) the rank minimizes area first and delay second among explored candidates. With \(\Delta=50\), \((A,D)=(90,50)\) loses to \((100,49)\) despite meeting the assessed target. The reserve protects a unit of margin during search and can sacrifice area. For inputs without a RAM cap, \texttt{CompactChoice} tracks the best \((A,D)\) among designated completed mapped and J51 candidates in \(\mathcal F_\Delta\). It preserves smaller legal structures for reconsideration, targeted critical repair or mixing against the working-target incumbent. Once a candidate meets \(\Delta\), every candidate with \(D>\Delta\) has a strictly worse first coordinate. Rank-based promotion thus preserves reached timing feasibility, while the separate SOP gate enforces \(D\le\delta\) and stated-target rescue runs only on late incumbents.
+
+\subsection{Order screening and cooperative scheduling}
+Under a finite budget, spending another mapping on one order displaces another order, a different constructor or a later refinement. A decision-node count is cheaper to obtain than building and comparing multiple mapped realizations. It can eliminate expensive-looking orders early, but aggressive filtering can lose promising mappings for the reasons above. The portfolio reserves time for physical probes and for candidate families that use different decompositions.
+
+For a positive time limit \(L\) in milliseconds, the main window is \(B=\min(3300,0.45L)\), measured from process entry. Without a positive limit it is 1800\,ms. If the imported mapper can safely represent the typed costs and working target, the BDD phase has through \(B/2\) and J51 through \(B\); otherwise the BDD phase has through \(B\).
+Table parsing and fallback also consume elapsed time. Within the BDD window, node-count screening uses at most 35\% of its remaining time at entry. Up to four distinct non-natural orders from the screened pool join influence-based alternatives. Physical probes share two thirds of the next remainder, with further weights tried as time allows. Local weighted scoring trades newly reachable area against arrival. The completed-network rank governs promotion. This protects time for several candidate families while giving up opportunities discarded by the screen. Budget constants are heuristic operating choices; no isolated comparison establishes their optimality.
+
+\subsection{The imported J51 portfolio}
+The controller calls the J51 construction library with an ordered list of BDD/cover configurations, including reverse, output-influence, regular and decoder variants. If the incumbent is late to \(\delta\), it first tries a shallow table construction with half the remaining J51 time. For completed portfolio graphs, it can attempt typed rebalancing and area recovery and compare a mixed vector of roots from the current incumbent and that trial. Algebraic and polarity remapping refine the incumbent after reverse-order options and after further strict rank improvements. These are library calls scheduled by Integrated Final; the standalone J51 CLI and its fallback are outside this path. Likewise, the integrated controller invokes one R10.0 SOP polish on its own incumbent, independently of the historical R8.6 competing controllers.
+
+\section{Shared-DAG Structural Optimization}
+\label{sec:mix}
+Whole-network ranking leaves the question of which parts of two legal graphs can coexist more cheaply. A root switch changes the union of reachable gates. The exact area update below makes such switches measurable under a bounded search. Cut resynthesis then generates equivalent cones that the existing networks could not supply.
+\subsection{The output-selection problem}
+Let \(r_j^0,r_j^1\) be the roots for output \(j\) from two legal networks implementing \(F\), imported into a common structurally hashed DAG. Write \(C_j^b\) for the gate cone of \(r_j^b\). A binary choice vector \(z\in\{0,1\}^m\) specifies
+\begin{equation}
+ \begin{aligned}
+ V(z)&=\bigcup_{j=1}^m C_j^{z_j},\\
+ A(z)&=\sum_{v\in V(z)}a(v),&
+ D(z)&=\max_j t(r_j^{z_j}).
+ \end{aligned}
+ \label{eq:choices}
+\end{equation}
+All \(2^m\) choices implement \(F\): switching one root alters neither its output function nor any other root's definition. For this union, the constrained problem is lexicographic minimization of \((A(z),D(z))\) subject to \(D(z)\le\delta\). The solver compares the extended rank \(\rank_\delta\) when starting from a late vector, and uses the tested root's arrival as a final tie-break when comparing a coordinate move.
+
+Let \(U_j=\bigcup_{i\ne j}C_i^{z_i}\) and let \(w(X)=\sum_{v\in X}a(v)\). Replacing the current root at \(j\) by the other root changes area by
+\begin{equation}
+ \Delta A=w(C_j^{1-z_j}\setminus U_j)
+          -w(C_j^{z_j}\setminus U_j).
+ \label{eq:marginal}
+\end{equation}
+Any gates in both alternatives cancel. The analogous delay update takes the maximum of the other roots' arrivals and the proposed arrival. Figure~\ref{fig:cones} shows why the standalone cost of a cone differs from the marginal charge in Eq.~\eqref{eq:marginal}.
+
+\subsection{Live references and greedy moves}
+A gate's reference count is the number of selected output pins that reference it plus the number of its fanout pin occurrences at live gates. Initializing from no roots and adding the selected roots computes exactly this count. A count is positive exactly when the gate is in \(V(z)\).
+
+\begin{proposition}
+On an acyclic union DAG, propagating reference increments only at \(0\to1\) transitions and decrements only at \(1\to0\) transitions maintains exact reachable weighted area.
+\end{proposition}
+\begin{proof}
+In reverse topological order, a gate is live if and only if it is selected directly or at least one live parent uses it. Its fanin pin occurrences contribute once per live parent regardless of how many ways that parent is reached. On the first reference, the gate's price and fanin counts enter the accounting. On the last removal both leave. The propagation follows edges towards fanins in an acyclic graph, so completing it restores the invariant. Removing \(r_j^{z_j}\) first gives the area of \(U_j\); adding the trial root then gives the new union area in Eq.~\eqref{eq:marginal}. Undoing the same reference operations in reverse restores the old area and counts.
+\end{proof}
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{phase_c_cones.pdf}
+\caption{Left, dropping \(f_1\) reclaims its peach OR (price 3) and leaves the green shared AND (price 2) live. Right, the unit-price joint-switch example has neutral timing at every state. The outer controller can compare the all-new candidate even when the mixer rejects both single switches.}
+\Description{A shared AND remains live after a root switch. The joint-switch panel shows costs of five, seven, seven and four across four root states.}
+\label{fig:cones}
+\end{figure*}
+
+\begin{algorithm}[!t]
+\caption{Greedy output-cone mixing}
+\label{alg:mix}
+\footnotesize
+\begin{algorithmic}[1]
+\State Intern both networks and initialize \(z\gets(0,\ldots,0)\)
+\State Initialize live counts, area and arrival multiset \(T\)
+\For{each output \(j\) before deadline}
+  \State \(u\gets r_j^{z_j}\), \(v\gets r_j^1\)
+  \State Skip this output if \(u=v\)
+  \State Save old \((\rank_\delta(z),t(u))\)
+  \State Remove one \(t(u)\) from \(T\) and remove \(u\)'s reference
+  \State Add \(v\)'s reference and one \(t(v)\) to \(T\)
+  \State Let \(z'\) set \(z_j=1\); rank using the updated area and \(\max T\)
+  \If{\((\rank_\delta(z'),t(v))\) strictly improves}
+    \State Set \(z\gets z'\)
+  \Else
+    \State Undo reference and area changes; remove one \(t(v)\)
+    \State Reinsert \(t(u)\) into \(T\) and keep \(z\)
+  \EndIf
+\EndFor
+\State Return the pruned network if any root changed
+\end{algorithmic}
+\end{algorithm}
+
+The sweep follows output order and may stop at its deadline. The multiset handles duplicate arrivals and supports \(O(\log m)\) updates. With \(K_j\) visited pin references during a swap and any rollback, the sweep costs \(O(m\log m+\sum_j K_j)\) after importing the graphs and initializing the counts. A single swap can touch a large part of the union. The caller separately ranks complete trials and the pruned mix.
+
+\paragraph{Two individually rejected switches}
+Figure~\ref{fig:cones} shows the four states of a mixer that begins at \(z=(0,0)\).
+Give each gate unit area and delay. Set \(P=(x\lor y)\land(x\lor z)\) and \(Q=x\lor(y\land z)\). Distributivity gives \(P=Q\). The old roots are \(P\land u,P\land v\), and the new roots are \(Q\land u,Q\land v\) for distinct extra inputs \(u,v\). All four outputs have arrival 3 and meet \(\delta=3\). Old cones individually cost 4 and new cones 3, but
+\[
+ A(0,0)=5,\qquad A(1,0)=A(0,1)=7,\qquad A(1,1)=4.
+\]
+Either single switch keeps \(P\) live for the other output and adds \(Q\). Both are rejected; switching both removes \(P\) entirely. This example limits the coordinate search inside the mixer. The top-level comparison can still accept the complete all-new trial.
+
+\subsection{Four-leaf cut functions and exact substitution}
+\label{sec:cuts}
+Output switches choose between known cones. A cut rewrite enlarges that set by synthesizing a fresh implementation of a small boundary function on the existing mapped DAG. A cut at root \(r\) is a frontier \(C=(c_0,\ldots,c_{k-1})\) that blocks all paths from \(r\) to primary inputs. Constant terminals can be evaluated directly. The inherited library constructs sorted unions of fanin frontiers for AND/OR and inherits frontiers through NOT. It retains at most nine frontiers per node including its singleton and one available representative per cardinality before other candidates. Nontrivial tested cuts have \(2\le k\le4\). This bounds the search across frontiers.
+
+Treat the leaves as independent formal variables. If \(f_r^C\) is the induced function, the source uses
+\begin{equation}
+\sigma(r,C)=\sum_{s\in\{0,1\}^k} f_r^C(s)\,2^{\sum_{i=0}^{k-1}2^i s_i}.
+ \label{eq:mask}
+\end{equation}
+The first leaf in sorted ID order occupies the least significant assignment bit. AND/OR act bitwise on masks and NOT complements within the \(2^k\) active bits. The mask occupies at most 16 bits. A path reaching an unlisted primary input makes the proposed frontier invalid.
+
+\begin{proposition}[Functional substitution at a cut]
+\label{prop:signature}
+Let the cut leaves be strict predecessors of \(r\). An acyclic legal replacement driven by those unchanged leaf signals preserves all outputs if its truth signature equals \(\sigma(r,C)\) and all consumers of \(r\), including output pins, are connected to its replacement.
+\end{proposition}
+\begin{proof}
+For each primary-input assignment \(x\), the actual vector \(s(x)\) at \(C\) belongs to \(\{0,1\}^k\). Equality on the whole cube includes \(s(x)\), even when correlations among the leaf signals exclude other patterns. Thus the replacement and original root have the same value at \(x\). Induction through downstream gates gives equality at every dependent output. Gates feeding other outputs remain live independently of this replacement.
+\end{proof}
+
+\subsection{Cover generation and area admission}
+A cube is a word in \(\{0,1,*\}^k\). Its \(k\)-bit position mask \(m_{\mathrm{fix}}\) marks fixed coordinates, and the value \(v\) is supported on those bits. It covers assignment indices \(i\) with \(i\,\&\,m_{\mathrm{fix}}=v\). Of the \(3^k\) patterns, retain those whose covered assignments lie entirely in the on-set. An implicant is maximal if freeing any one of its fixed literals would cover an off-set assignment. This single-literal test suffices because freeing literals only expands a cube. Every on-set minterm extends to a maximal implicant.
+
+Starting from the uncovered on-set, the library greedily chooses a maximal implicant using newly covered assignments per estimated literal cost, under two cost proxies \cite{brayton1984,mishchenko2006}. For each choice, at least one assignment leaves the uncovered set. Thus the cover terminates and its union equals the on-set. Applying the same procedure to the masked complement and then inverting the result gives a second exact realization. Both are mapped into arrival-ordered AND/OR trees with explicit inversions. This enumeration checks \(O(k3^k2^k)\) assignments for implicant and maximality tests at fixed \(k\); greedy selection adds cover work but at most \(2^k\) selections. Signatures also require traversal of the region above the frontier, whose size is not fixed by the leaf count. Frontier caps, priority and time guards limit how many alternatives reach whole-DAG evaluation.
+
+The local test compares the replacement's cone cost, stopped at the mapped frontier, with the old root's estimated private reclaimed area. The estimate cuts off at shared old predecessors. It can charge old resources reused by the new expression and can miss changes in sharing after rebuilding. The mapper screens by required arrival as well as estimated area. The final integrated admission checks that the complete pruned network is valid, meets \(\delta\), and saves area strictly. Cut equality certifies function, while timing and area need separate accounting.
+
+\paragraph{Worked cut with a live shared term}
+The three DAGs in Fig.~\ref{fig:sop_cut} preserve the same root function and share the fixed output \(s\).
+Use leaves \((a,b,c)\) arriving at \((3,0,1)\). For AND, OR and NOT take area \((2,3,1)\) and delay \((2,2,1)\). Two outputs are
+\[
+ r=(a\land b)\lor\bigl(a\land(\neg b\land c)\bigr),
+ \qquad s=a\land b.
+\]
+The original branches arrive at 5 and 5: \(\neg b\) arrives at 1, \(\neg b\land c\) at 3 and its AND with \(a\) at 5. Thus \((t(r),t(s))=(7,5)\). The on-set of \(r\) at index \(a+2b+4c\) is \(\{3,5,7\}\), giving mask \texttt{0xA8}. The maximal on-set cubes are \(ab\) and \(ac\); the maximal complement cubes are \(\neg a\) and \(\neg b\land\neg c\). Both covers reconstruct the same signature after the complement output is inverted.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{phase_c_sop_cut.pdf}
+\caption{Constructed cut with leaf arrivals \((3,0,1)\). For the change from original to direct SOP, green denotes the retained shared gate, peach the reclaimed gates, and blue the newly constructed gates. The inverted SOP is shown as an alternative realization.}
+\Description{Three cut realizations share a live output. The direct SOP uses fewer total area units than the original with the same root arrival.}
+\label{fig:sop_cut}
+\end{figure*}
+
+Set the working target to 7. For the direct SOP, both ANDs arrive at 5 and the OR at 7. For the inverted cover the three inverted leaves arrive at 4, 1 and 2. The inner AND, OR and final NOT arrive at 4, 6 and 7. The original reclaim estimate is 8, excluding the two units of \(ab\) kept alive by \(s\). The candidate cone estimate is 7 because it counts \(ab\) inside \(r\)'s cone. The local difference is therefore \(-1\), while the exact change is \(-3\) because \(ab\) already has a live use outside \(r\). The dual cover costs 9 for \(r\) plus the 2 units still needed for \(s\).
+
+\begin{algorithm}[!t]
+\caption{Inherited SOP polish on the integrated incumbent}
+\label{alg:sop}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Eligible incumbent \(G\) with \(D(G)\le\delta\)
+\State Compute required arrivals and rank roots by priority proxy
+\State Select up to 160 roots; traverse the graph topologically
+\For{each gate before the rewrite pass stops}
+  \State Form bounded frontiers from the fanins
+  \State Construct ordinary gate on mapped fanins
+  \If{gate is a selected live root and budget allows}
+    \State Evaluate the eligible frontier masks
+    \State Try SOP covers of each mask and its complement
+    \State Keep an on-time root with strict local area gain, if found
+  \EndIf
+\EndFor
+\State Map remaining gates unchanged on mapped fanins
+\State Materialize and prune the complete network \(H\)
+\State Keep \(H\) only if valid, \(D(H)\le\delta\) and \(A(H)<A(G)\)
+\end{algorithmic}
+\end{algorithm}
+
+Integrated Final uses the inherited \texttt{sop}/\texttt{priority\_topq} call once, with the library cap 1500 and work quota 160. The priority score favors expensive roots, private fanins and limited positive slack. For elapsed time \(e\), the positive-limit allowance is \(\min(90,0.06L,0.82L-e)\) ms, with an 8\,ms admission floor. Without a positive limit the allowance is 90\,ms. The pass skips a RAM-capped case, a late or empty incumbent, out-of-range typed costs and networks above 20,000 gates. Even with bounded local work, the graph still needs complete materialization and pruning.
+
+\section{Timing-Constrained Functional Decomposition}
+\label{sec:recovery}
+\subsection{Required times and critical cuts}
+The signature certifies a local function. Timing instead depends on where the output is used and how early its inputs arrive. A fixed-boundary repair changes the internal paths first. Rebuilding a late output from its Boolean function can change the boundary and explores a different set of realizations.
+For a common target \(\tau\), initialize output bounds to \(\tau\) and propagate
+\begin{equation}
+ R(u)=\min\bigl(\{\tau:\ u\in S\}\cup
+              \{R(v)-d(v): u\in\operatorname{fanin}(v)\}\bigr)
+ \label{eq:required}
+\end{equation}
+over the live DAG in reverse topological order, using \(+\infty\) for an empty minimum. If \(\ell(u)\) is the longest remaining gate delay along any path from \(u\) to an output (excluding the delay at \(u\)), then \(R(u)=\tau-\ell(u)\). Together with Eq.~\eqref{eq:timing}, this means that \(R(u)-t(u)<0\) exactly when a path through \(u\) exceeds \(\tau\). The two traversals are linear in the DAG size. Shared fanout imposes the smallest of the downstream requirements.
+
+\begin{proposition}[Timing at replacement boundaries]
+Let the original acyclic network meet target \(\tau\). Suppose a replacement is acyclic and exposes the same boundary connections and output endpoints to the unchanged downstream graph, with unchanged downstream gate delays and unchanged arrivals at its other sources. If every replacement root's actual arrival is no later than its old \(R\), the modified network meets \(\tau\).
+\end{proposition}
+\begin{proof}
+For each unchanged edge \(u\to v\), Eq.~\eqref{eq:required} gives \(R(u)+d(v)\le R(v)\). The arrival bound holds by hypothesis at the replacement roots and by original feasibility at the other downstream sources. Propagating Eq.~\eqref{eq:timing} in topological order bounds each unchanged downstream arrival by its old requirement, including at every output.
+\end{proof}
+
+The integrated critical-cut search tests rebuilt arrivals against requirements on the original DAG. When a root is late, it expands the frontier to fanins and considers at most 20 frontiers of up to four leaves. SOP, inverted SOP and a timing-biased Shannon construction preserve the tested cut's truth signature. The search can keep a faster local expression even when it is still late. The proposition's feasible-start and fixed-boundary assumptions need not hold during recovery. The controller measures the complete candidate again before promotion.
+
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{phase_c_critical.pdf}
+\caption{Constructed four-leaf timing cut at target 4. Both trees implement \(pabc\) with three unit-delay AND gates. The required times use each depicted tree's fanout paths.}
+\Description{Reassociation moves the late input to the last AND. Arrival falls from five to three while gate count stays fixed.}
+\label{fig:critical}
+\end{figure}
+
+In Fig.~\ref{fig:critical}, the original chain has arrivals \(3,4,5\) and required times \(2,3,4\) at target 4. Every internal slack is \(-1\). Reassociating the product puts the late leaf \(p\) at the final gate. The early three-leaf product is ready at 2, so the output is ready at 3. Both trees compute \(pabc\) and cost three ANDs, yet the root slack changes to \(+1\). The example shows how an exact cut replacement addresses lateness through input depths.
+
+\subsection{Shared factors and grouped Shannon reconstruction}
+Partition an output's support into bound variables \(U\) and free variables \(V\). For each \(u\), consider the entire cofactor \(q_u(v)=f(u,v)\). Partition the bound assignments by equality of these truth vectors. If \(C_i\) is one class, \(q_i\) its common cofactor and \(\chi_i\) its indicator, then
+\begin{equation}
+ f(u,v)=\bigvee_i \bigl(\chi_i(u)\wedge q_i(v)\bigr).
+ \label{eq:group}
+\end{equation}
+Exactly one indicator is true at any \(u\), so the grouped terms reconstruct the designated row. Complementing the grouped expansion of \(\bar q_i\) gives the same \(f\) because the indicators partition the assignments. With two classes, one selector \(h=\chi_1\) suffices and \(f=Q(V,h)\), where \(Q(V,0)=q_0(V)\) and \(Q(V,1)=q_1(V)\). An exact binary-selector decomposition of this form is possible only when there are at most two distinct rows, since fixing \(h\) leaves just one of two quotient rows. With one class, the selector is unnecessary.
+
+In Fig.~\ref{fig:cofactors}, \(ab=00,01,10\) leave residual \(c\), and \(ab=11\) leaves \(c\lor d\). Grouping yields \(h=ab\) and \((\neg h\land c)\lor(h\land(c\lor d))=c\lor(h\land d)\). If two outputs have this pattern with different residual pairs \((c,d)\), their mapped implementations can share \(h\). Grouping evaluates \(2^s\) table entries per split on support size \(s\), before lookup and cover synthesis. The benefit depends on which selectors and residuals actually share gates and on their arrival times.
+
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{phase_c_cofactors.pdf}
+\caption{Constructed cofactor matrix with bound block \(ab\) and free block \(cd\). Equal whole rows form a class, with the final row alone setting the selector.}
+\Description{Three identical cofactor rows form one class. The fourth alone activates the selector.}
+\label{fig:cofactors}
+\end{figure}
+
+The area-oriented \texttt{SharedFactors} pass proposes blocks from pairwise output-support intersections, prioritizing larger intersections. For outputs with support at most ten it seeks exactly two distinct rows and recursively forms the selector and quotient. It builds them in one shared gate builder, retaining original cones where the attempt fails. Whole-graph rank decides whether to keep the result or a mix. Grouped Shannon recovery uses the same row equality with potentially more than two classes. The cross-output block proposal and the timing-oriented selection of grouped realizations are separate adaptations of Eq.~\eqref{eq:group}.
+
+\subsection{Bidecomposition of a late output}
+For a candidate split, partition the support into exclusive variable blocks \(X,Y\) and shared variables \(S\). For each fixed \(s\), consider the matrix \(M_s(x,y)=f(x,y,s)\). The conditions below establish exact decompositions on a proposed split. Boolean bi-decomposition uses exclusive blocks and shared variables to constrain the candidate factors \cite{lee2008}.
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{phase_c_bidecomposition.pdf}
+\caption{Constructed four-by-four slices at a fixed shared-variable assignment. The same two-bit block factors give an AND one-rectangle, an OR zero-rectangle and XOR parity on every two-by-two submatrix. The source checks exact reconstruction after screening.}
+\Description{Three truth matrices show an AND one-rectangle, an OR zero-rectangle and XOR parity.}
+\label{fig:bidecomposition}
+\end{figure}
+\begin{itemize}
+\item \textbf{AND.} The on-set of \(M_s\) must be a rectangle, possibly empty. Take \(g(x,s)=\bigvee_y M_s(x,y)\) and \(h(y,s)=\bigvee_x M_s(x,y)\). If \(M_s\) is an AND of row and column functions, its nonempty rows and columns identify the two factors. An empty on-set reconstructs zero as well. Checking \(M_s=g\land h\) tests exactly this condition.
+\item \textbf{OR.} Dually, the zero set must be a rectangle. The candidate factors are \(g(x,s)=\bigwedge_y M_s(x,y)\) and \(h(y,s)=\bigwedge_x M_s(x,y)\). Their OR equals \(M_s\) precisely when the zeros are their Cartesian product.
+\item \textbf{XOR.} Let \(g(x,s)=M_s(x,0)\) and \(h(y,s)=M_s(0,y)\oplus M_s(0,0)\), with zero denoting an all-zero block. In an XOR decomposition the two anchor evaluations cancel the shared offset. Hence the formula succeeds if and only if
+\[
+\begin{aligned}M_s(x,y)\oplus M_s(x,0)&\\[-1ex] {}\oplus M_s(0,y)\oplus M_s(0,0)&=0.\end{aligned}
+\]
+for every \(x,y\).
+\end{itemize}
+For a two-variable slice (Fig.~\ref{fig:bidecomposition}), AND requires \(M_{00}M_{11}=M_{10}M_{01}\). OR gives the analogous equality with OR in place of multiplication, and XOR requires even parity across all four entries. The solver uses violations on slices to link variables that cannot go on opposite exclusive sides for that operator. It removes up to three shared variables from the interaction graph and groups connected components to propose the two sides. It constructs the projection or anchored factors above and compares the reconstructed bit on every row before recursion, including degenerate slices.
+
+For a small shared-variable example, let \(f(x,y,s)=x\oplus y\oplus s\), with \(s\) shared. The anchored XOR factors are \(x\oplus s\) and \(y\), which reconstruct every row. At \(s=0\), the off-diagonal ones violate the AND condition and the diagonal zeros violate the OR condition. The choice of operator can therefore change which partition is even eligible. XOR is lowered to legal gates, so a valid split still needs mapped timing evaluation.
+
+\subsection{Rescuing a late output under the original target}
+A distinct final step opens only if the incumbent still misses \(\Delta\) and passes graph-size, typed-cost, memory and clock guards. The solver divides the remaining window among late outputs with support at most 14. It drops irrelevant pins and recursively tries the bidecompositions above, two-class selectors and exact Shannon expansion. Cover synthesis and grouped Shannon on selected blocks add alternatives. For support at most ten it can try more near-balanced block masks while still late. With positive \(L\), the rescue window is at most \(\min(160,0.78L-e)\) ms for elapsed time \(e\); otherwise it is 160\,ms. The controller requires more than 2\,ms and fewer than 16,000 incumbent gates. The interaction scan costs \(O(s^2 2^s)\) for support size \(s\). Each tested split adds up to \(O(2^s)\) projection and comparison work before recursive synthesis. Recursion, covering and exploring alternative splits increase this cost. Support bounds, candidate screening and cooperative deadlines limit exposure.
+
+\begin{algorithm}[!t]
+\caption{Timing repair and stated-target rescue}
+\label{alg:repair}
+\footnotesize
+\begin{algorithmic}[1]
+\If{critical repair window and typed costs are admitted}
+  \State Set repair graph \(H\) to cheaper compact candidate or incumbent
+  \While{\(D(H)>\delta\) and repair guards allow}
+    \State Propagate requirements on \(H\); build a cut trial \(H'\)
+    \State Stop if \(H'\) is invalid or \(D(H')\ge D(H)\)
+    \State Set \(H\gets H'\); submit \(H\) to working-target rank
+  \EndWhile
+  \State If eligible, try mixing roots from the cheaper compact choice
+\EndIf
+\If{incumbent misses \(\Delta\) and final rescue is admitted}
+  \For{each eligible late output with time remaining}
+    \State Rebuild its truth function by exact alternatives
+    \State Replace the root only for lower arrival
+  \EndFor
+  \State Prune; if still late and eligible, try balance and critical cuts
+  \State Keep a valid rescue only for strictly lower full delay
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+The first repair window is capped at 100\,ms and clipped by \(0.72L-e\) when \(L>0\); a cheaper compact choice receives up to four fifths of that window before optional mixing. Each repeated critical-cut trial must lower that graph's \(D\), while improvement of the main incumbent is still decided by Eq.~\eqref{eq:rank}. In stated-target rescue, the selected output may be rebuilt even at greater area. The builder can reclaim discarded alternatives between outputs; after reconstruction, finishing rebalancing and cuts compare \((D,A)\), and the controller accepts only strict delay improvement over the previous incumbent. This can yield a functionally correct circuit that is still late. Fixed support limits, speculative storage and the deadline limit coverage of this combinatorial search.
+
+\section{Correctness, Complexity and Theoretical Limits}
+\label{sec:limits}
+Every completed construction denotes the original truth-table column by Shannon induction or an exact factor or cover identity. Legal gate mapping preserves that function and keeps fanins earlier than their consumers. An output swap picks an already equivalent cone in the common acyclic union. A local replacement passes the full cut-signature check under Proposition~\ref{prop:signature}, and grouped cofactors reconstruct every bound assignment by Eq.~\eqref{eq:group}. Connecting all consumers to the new root preserves the downstream functions. Pruning preserves reachability from the selected roots and serialization remaps the surviving gate IDs in topological order. Candidate validity checks, root correspondence and correct ID remapping are implementation invariants in this argument. The timing-boundary proposition applies when its boundary is fixed and the starting graph is feasible. A complete metric recomputation is used when those premises do not apply.
+
+The input requires \(\Omega(m2^n)\) bit work. A support-\(s\) ordered decision tree can require \(O(2^s)\) nodes before reduction. Given a mapped network, cost, reachability and arrival propagation take \(O(V+E+m)\). A mixer sweep costs \(O(m\log m+\sum_j K_j)\) after import, while exact union search would in general consider up to \(2^m\) vectors. At a \(k\)-leaf cut, exhaustive cube enumeration and maximality tests cost \(O(k3^k2^k)\), in addition to frontier traversal and cover selection. A proposed decomposition on support \(s\) uses \(O(2^s)\) truth-table work before recursive synthesis, and the pairwise interaction scan takes \(O(s^2 2^s)\). The total work depends on completed candidates, supports, frontiers and available time. Local equivalence and timing lemmas give no guarantee of global area optimality or of finding a feasible circuit whenever one exists. Cooperative checks limit intended work. An indivisible pass, fallback or final write can still run past a checkpoint. The evaluator and independent replay establish the observed public results separately.
+
+\section{Experimental Evaluation and Discussion}
+\label{sec:evidence}
+\subsection{Protocol and Constraint Compliance}
+The primary whole-system experiment pairs each method on the same 25 Stage~1 and 25 Stage~2 inputs, using stage and case as the key. It contains 400 observations across four solvers and two repeats. Both repeats used the official evaluator on one Intel Core Ultra~9 275HX WSL2 host with GCC~13.3 and \texttt{-O2 -std=c++17 -pipe -DNDEBUG}. Repeat~2 reversed the method and bank order. We report repeat~1 as the main comparison and use repeat~2 to check stability. Synthesis runtime is evaluator-reported. GNU \texttt{time} collected peak process RSS in separate runs. The public inputs impose positive time limits and specify no RAM cap \cite{integrationaudit}.
+
+All four methods passed the evaluator, including its functional check, and met 50/50 delay targets and runtime limits in each repeat. The archived independent checker exhaustively replayed each V2 netlist, covering 100/100 V2 observations. The matched archive supplies evaluator evidence for the other methods. The course workbook provides an external baseline aligned by bank and case. Evaluator correctness, independent replay and execution conditions are undocumented for that baseline. Its runtime comparisons are descriptive.
+
+\subsection{Course Baseline Comparison}
+For positive baseline values \(B_i\) and method values \(M_i\), write \(r_i=M_i/B_i\). The ratio of sums weights each case by baseline scale. The geometric mean weights each case equally in log space:
+\begin{align}
+R_{\rm sum}&=\frac{\sum_i M_i}{\sum_i B_i}
+  =\sum_i \frac{B_i}{\sum_j B_j}\,r_i,\\
+R_{\rm geo}&=\exp\!\left(\frac{1}{N}\sum_i\log r_i\right).
+\end{align}
+We form ADP per case as \(A_iD_i\) before aggregation. ADP describes a physical trade-off and the grading formula is undisclosed. Geometric means use defined strictly positive ratios. The complete local comparison has \(N=50\) for each metric and solver, with a zero baseline handled as an undefined ratio.
+
+\IfFileExists{benchmark_statistics.tex}{\input{baseline_discussion.tex}}{%
+The authorized local edition contains the derived course-baseline findings, figures and results tables.}
+
+\subsection{Stage 1-to-Stage 2 Improvement}
+In the two same-host repeats V2 reduces summed area by about 22.6\% versus V1, with 36 and 35 casewise area improvements. The timing target is met on all cases by both. \IfFileExists{benchmark_statistics.tex}{\MatchedEvolution}{} The switch from full-network comparison to a portfolio that also tests mixed roots and local resynthesis expands the available choices. The measurements describe the combined method and search policy. They cannot assign an individual case's gain to a particular pass.
+
+\subsection{Whole-System Trade-offs}
+Each independent method and V2 has lower summed area and synthesis time than V1 in both repeats. Among these three observed operating points, J51 has the shortest summed time, V2 the smallest area, and R10.0 lies between them (Fig.~\ref{fig:systems}). V2 uses about 14.4\% less area than R10.0 and 2.14--2.20 times its summed runtime. The release prioritizes smaller feasible circuits at the cost of more synthesis work. The area/time comparison omits memory, delay margins, and per-case limit exposure.
+
+\begin{figure*}[!tb]
+\centering\includegraphics[width=.92\textwidth]{phase_c_systems.pdf}
+\caption{Matched repeat~1. The left panel shows summed area and synthesis time for all four methods. Its front is defined only on those two measured axes. The right panel shows the casewise distribution of target minus delay for the same 50 inputs per solver.}
+\Description{The first plot compares four measured area and runtime points. The second compares the cumulative distributions of delay slack.}
+\label{fig:systems}
+\end{figure*}
+
+V2 has at least one unit of slack in both repeats. Z1, J51 and R10.0 reach exactly zero on 11, two and six cases, respectively. V2's median slack is 4 units, versus 7 for R10.0 and 10 for J51. Against R10.0 the V2 delay is lower/equal/higher on 12/16/22 cases in each repeat. Thus a protected minimum and a lower typical margin coexist. V2 uses at most 51.94\% and 51.95\% of a public time limit, compared with 63.04\% and 67.52\% for V1. J51 uses 97.92\% and 96.93\% on S2-016, which timed out during a separate interrupted diagnostic. Direct median/maximum RSS is 7,742/58,912 KiB for V2 and 12,124/75,564 KiB for R10.0. The separate RSS observations are not measures of RAM-limit utilization \cite{integrationaudit}.
+
+\subsection{Controlled Historical Ablations}
+\label{sec:history}
+
+
+
+
+R8.6 tested two bounded cut searches against a common incumbent. One factor \(q\) gave the SOP branch additional eligible roots, and the other \(t\) reclaimed unused nominal time. Let \(S(q,t)\) be the sum of area saved against the same baseline in the first 50-case repeat. Its four cells were \(S(0,0)=0\), \(S(1,0)=2844\), \(S(0,1)=0\) and \(S(1,1)=2844\). The two contrasts at baseline and the interaction were
+\begin{align*}
+ S(1,0)-S(0,0)&=2844,\\
+ S(0,1)-S(0,0)&=0,\\
+ S(1,1)-S(1,0)-S(0,1)+S(0,0)&=0.
+\end{align*}
+A separate reversal that gave extra roots to Shannon saved only 20. In this workload, exposing additional SOP roots changed the result while reclaiming time at fixed quota did not. A quota can determine when work finishes even if nominal time remains. The result motivated prioritizing coverage within a bounded budget. It does not generalize to a search without the same incumbent, quotas and candidate families \cite{stage2trial}.
+
+R9.1 asked where to spend a final, small search window. Against its frozen control, the signature-indexed library improved area on 15 cases, repeated SOP on 8, and repeated Shannon on 5. Their net weighted savings were 663, 1,587 and 879 respectively. Counts capture frequency, while net savings include magnitude and any regressions. Hence the library's broader coverage was weaker under the aggregate area objective, and the independent R10.0 release kept Repeat SOP. This decision explains the provenance of the SOP settings, not a universal ordering of the three methods \cite{stage2trial}.
+
+
+R10.1 tested last-pass policies around frozen R10.0 on 100 matched case--repeat observations per variant. Relative to R10.0, disabling the pass saved synthesis time (median ratio 0.942) but cost 1,587 area units per 50 cases, averaging the two repeats. Capping coverage at 40 or 80 roots cost 1,008 or 602 units per 50 cases for median runtime ratios of 0.987 and 0.988. The 45-ms policy cost 241 units and had a median time ratio of 1.009. The study retained the default under this workload \cite{stage2trial}.
+
+Integrated Final inherits the exact cut mapper and guarded SOP settings and uses them once on its own incumbent. The R8.6 competing branches and the standalone R10.0 repeat-after-search controller belong to the independent experiments. Earlier integrated snapshot measurements found 3,165 area units saved by SOP on 17 public cases and five by shared factors on two. These within-snapshot comparisons show opportunities on their respective starting networks. The gains need not compose because a prior rewrite changes which gates are live and which cut frontiers are available \cite{integrationaudit}.
+
+\subsection{Limitations and Generalization}
+The matched comparisons hold the host, evaluator and cases fixed, while the search budgets and candidate families differ. The earlier cap trial ran under competing load. There is no iso-budget whole-system experiment that separates architecture from allocation effects. Historical controlled contrasts identify changes only for their original incumbents and policies.
+
+Separate generated validation reached 55/56 delay targets and post-freeze tests reached 28/28. The two sets comprise 72 generated networks and 12 observations of repeated exact-delay controls. For seed~711413, case~003, the release attains delay 28 against target 27. A verified witness attains delay 27 at area 550 and was exhaustively checked on 16,384 assignments. Six alternative searches still reached delay 28. These measurements establish a feasible target beyond this release's achieved search coverage \cite{stage2integration,integrationaudit}.
+
+\section{Individual Contributions, Teamwork and AI Disclosure}
+Zeyun Du authored Z1, coordinated team integration and validation, and set the public area and timing objectives. Jincan Li developed J51 and led the independent Stage 2 investigation through R10.0, including the cut mapper adapted for the team release. The team integration brought the J51 mapping library and the inherited cut resynthesis into a different controller. The students chose the hypotheses and comparison criteria, reviewed the evidence and selected the frozen variants. The upstream record credits Codex with assistance on timing-rescue implementation and release verification. Generative AI also assisted with implementation, experiment tooling, mathematical exposition and writing, including the reconstruction of this report \cite{stage2trial,stage2integration,integrationaudit}.
+
+\section{Conclusion and Reproducibility}
+Exact Boolean constructions make alternative networks available. Measuring their shared physical DAGs makes the cost of a local change meaningful. A bounded controller can then allocate work to candidate diversity, local resynthesis and targeted timing recovery, while retaining a complete incumbent. The public evidence supports this strategy at the measured operating points. The generated witness shows that limited search can still miss a feasible circuit.
+
+The pinned V2 source begins at \nolinkurl{src/synth_stage2.cpp}, with attribution in \nolinkurl{src/round51/ORIGIN.md}. The archive identifies the matched implementation hashes, evaluator, input hashes and repeat protocol \cite{integrationaudit,stage2integration}. The local review package preserves the archived observations, preprocessing and figure scripts, compiled manuscript, and verification instructions. The reconstructed release archive was reconciled by payload with the pin. The actual Canvas-uploaded package and hidden-case outcomes remain unverified.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\clearpage
+\onecolumn
+\appendix
+\section{Complete Public Benchmark Results}
+\label{sec:appendix}
+\IfFileExists{course_results_table.tex}{%
+The tables report matched repeat~1. Each method is compared with the same stage-specific course baseline. Ratios below one indicate a lower measured value. Functional status and limit compliance refer to the evaluated solvers. Baseline correctness is undocumented. The two-repeat four-method evidence is archived separately.
+\begingroup
+\renewcommand{\arraystretch}{.88}
+\renewenvironment{table*}[1][]{%
+  \par\noindent\begin{minipage}{\textwidth}\captionsetup{type=table}%
+}{\end{minipage}\par\medskip}
+\input{course_results_table.tex}
+\endgroup
+}{The case tables are available in the authorized local edition.}
+\end{document}
