@@ -1,0 +1,246 @@
+{
+  "content": {
+    "checkpoint": "bf7fc13381358e135a3b0bee1258fde7cb8a6137",
+    "unaltered_files_checked": 104,
+    "unchanged_data_files": 15,
+    "frozen_pdf_sha256": "0cfa52c7f409c2431db8d76a6298c2336c88addfc29078750795728bf6d6e9a8"
+  },
+  "numerical": {
+    "baseline_stage_totals": {
+      "1": {
+        "area": "651944.0",
+        "delay": "1053.0",
+        "runtime_ms": "14223.781",
+        "adp": "40702637.0"
+      },
+      "2": {
+        "area": "489440.0",
+        "delay": "982.0",
+        "runtime_ms": "13377.097",
+        "adp": "26774412.0"
+      },
+      "overall": {
+        "area": "1141384.0",
+        "delay": "2035.0",
+        "runtime_ms": "27600.878",
+        "adp": "67477049.0"
+      }
+    },
+    "casewise_rows": 200,
+    "aggregate_rows": 48,
+    "confirmed_independent_replays": 100,
+    "input_identities_rechecked": 476,
+    "repeat_summaries": {
+      "1": {
+        "external_v2_area_reduction_pct": 23.530293047738535,
+        "external_v2_area_wins": 39,
+        "gross_area_savings": 272941,
+        "net_area_savings": 268571,
+        "area_regressions_units": 4370,
+        "top3_gross_share_pct": 59.24174088905661,
+        "area_delay_signed_quadrants": {
+          "-1,-1": 1,
+          "-1,+1": 38,
+          "+1,-1": 1,
+          "+1,+1": 10
+        },
+        "adp_sum_ratio": 0.8631342488021372,
+        "adp_geomean": 1.064599709860338,
+        "v2_vs_v1_area_reduction_pct": 22.585214421925585,
+        "v2_vs_r10_area_reduction_pct": 14.392078050349813,
+        "v2_vs_r10_runtime_ratio": 2.1953041052942313,
+        "matched_sums": {
+          "1": {
+            "V1": {
+              "area": "588805",
+              "delay": "1270",
+              "runtime_ms": "20051.538"
+            },
+            "V2": {
+              "area": "493224",
+              "delay": "1267",
+              "runtime_ms": "16310.126"
+            },
+            "J51": {
+              "area": "529014",
+              "delay": "1167",
+              "runtime_ms": "4569.900"
+            },
+            "R10.0": {
+              "area": "525582",
+              "delay": "1212",
+              "runtime_ms": "7822.863"
+            }
+          },
+          "2": {
+            "V1": {
+              "area": "538645",
+              "delay": "1132",
+              "runtime_ms": "17099.723"
+            },
+            "V2": {
+              "area": "379589",
+              "delay": "1239",
+              "runtime_ms": "16039.546"
+            },
+            "J51": {
+              "area": "508535",
+              "delay": "1101",
+              "runtime_ms": "4092.877"
+            },
+            "R10.0": {
+              "area": "493965",
+              "delay": "1170",
+              "runtime_ms": "6912.987"
+            }
+          },
+          "overall": {
+            "V1": {
+              "area": "1127450",
+              "delay": "2402",
+              "runtime_ms": "37151.261"
+            },
+            "V2": {
+              "area": "872813",
+              "delay": "2506",
+              "runtime_ms": "32349.672"
+            },
+            "J51": {
+              "area": "1037549",
+              "delay": "2268",
+              "runtime_ms": "8662.777"
+            },
+            "R10.0": {
+              "area": "1019547",
+              "delay": "2382",
+              "runtime_ms": "14735.850"
+            }
+          }
+        }
+      },
+      "2": {
+        "external_v2_area_reduction_pct": 23.52100607683304,
+        "external_v2_area_wins": 39,
+        "gross_area_savings": 272835,
+        "net_area_savings": 268465,
+        "area_regressions_units": 4370,
+        "top3_gross_share_pct": 59.264757087617056,
+        "area_delay_signed_quadrants": {
+          "-1,-1": 1,
+          "-1,+1": 38,
+          "+1,-1": 1,
+          "+1,+1": 10
+        },
+        "adp_sum_ratio": 0.8631955140776829,
+        "adp_geomean": 1.0659169499328893,
+        "v2_vs_v1_area_reduction_pct": 22.558366069432466,
+        "v2_vs_r10_area_reduction_pct": 14.381681276096149,
+        "v2_vs_r10_runtime_ratio": 2.142869865070296,
+        "matched_sums": {
+          "1": {
+            "V1": {
+              "area": "588805",
+              "delay": "1270",
+              "runtime_ms": "19879.492"
+            },
+            "V2": {
+              "area": "493224",
+              "delay": "1267",
+              "runtime_ms": "16364.374"
+            },
+            "J51": {
+              "area": "529014",
+              "delay": "1167",
+              "runtime_ms": "4727.434"
+            },
+            "R10.0": {
+              "area": "525582",
+              "delay": "1212",
+              "runtime_ms": "8099.077"
+            }
+          },
+          "2": {
+            "V1": {
+              "area": "538391",
+              "delay": "1132",
+              "runtime_ms": "17074.948"
+            },
+            "V2": {
+              "area": "379695",
+              "delay": "1239",
+              "runtime_ms": "15878.956"
+            },
+            "J51": {
+              "area": "508535",
+              "delay": "1101",
+              "runtime_ms": "4692.011"
+            },
+            "R10.0": {
+              "area": "493965",
+              "delay": "1170",
+              "runtime_ms": "6947.721"
+            }
+          },
+          "overall": {
+            "V1": {
+              "area": "1127196",
+              "delay": "2402",
+              "runtime_ms": "36954.440"
+            },
+            "V2": {
+              "area": "872919",
+              "delay": "2506",
+              "runtime_ms": "32243.330"
+            },
+            "J51": {
+              "area": "1037549",
+              "delay": "2268",
+              "runtime_ms": "9419.445"
+            },
+            "R10.0": {
+              "area": "1019547",
+              "delay": "2382",
+              "runtime_ms": "15046.798"
+            }
+          }
+        }
+      }
+    }
+  },
+  "protected_entries": 16307,
+  "protected_regular_files": 15000,
+  "historical_replay": [
+    "historical matched repeat 1: Z1=1,144,244, R10=1,019,547, saved=124,697",
+    "historical matched repeat 2: Z1=1,145,191, R10=1,019,883, saved=125,308",
+    "historical repeat 1: benefits=18, regressions=32, positive=160,696, negative=35,999",
+    "official R9/R10 paired first repeat: eight improvements; saved=1,587",
+    "truth-mask conventions: MSB-first=0xCE, source LSB-first=0xDC",
+    "two-repeat area-difference signs: 50/50 unchanged",
+    "paired final-policy trade-off: validated from 100 observations per policy",
+    "Integrated Final: checked bank/solver aggregates, 100 replay records, matched ratios and direct RSS",
+    "ALL VERIFIED: matched dominance and slack, upstream decision records, appendix and constructed examples"
+  ],
+  "build": {
+    "pages": 24,
+    "appendix_starts": {
+      "Complete Course Benchmark Results": 18,
+      "Four-Method Matched Case Tables": 20,
+      "Course Baseline Distribution Supplement": 24
+    },
+    "references_start": 17,
+    "proof_count": 3,
+    "algorithm_count": 4,
+    "inherited_figures": 13,
+    "baseline_figures": 4,
+    "course_rows": 50,
+    "four_method_rows": 100,
+    "matched_observations": 400,
+    "warnings": [
+      "Package microtype Warning: Unable to apply patch `footnote' on input line 31.",
+      "Package epstopdf Warning: Shell escape feature is not enabled.",
+      "Class acmart Warning: \\vspace should only be used to provide space above/below ",
+      "Class acmart Warning: \\vspace should only be used to provide space above/below "
+    ],
+    "pdf_sha256": "179733fcca9f1bb2671236299ff192e289ad5ee6081d4d856e90457dce3be7a5"
+  }
+}

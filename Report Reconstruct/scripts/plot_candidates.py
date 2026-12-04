@@ -96,7 +96,7 @@ def ecdf(rows, methods):
         low, high, ticks = limits[metric]
         ax.axvline(1, color=LINE, lw=.7, ls=":", zorder=1)
         ax.grid(axis="y", lw=.45, color=GRID)
-        for method, (_, fill, edge, linestyle) in methods.items():
+        for method, (marker, fill, edge, linestyle) in methods.items():
             data = [float(r[f"ratio_{metric}"]) for r in rows
                     if r["method"] == method and r[f"ratio_{metric}"] != "NA"]
             if len(data) != 50 or min(data) <= low or max(data) >= high:
@@ -105,7 +105,8 @@ def ecdf(rows, methods):
             y = np.cumsum(counts) / len(data)
             ax.step([low, *x, high], [0, *y, 1], where="post", color=edge,
                     linestyle=linestyle, lw=1.25, zorder=3)
-            ax.scatter(x, y, s=5, color=fill, edgecolors="none", zorder=4)
+            ax.scatter(x, y, s=10, marker=marker, facecolors=fill, edgecolors=edge,
+                       linewidths=.33, zorder=4)
         ax.set_title(title, loc="left", fontweight="semibold")
         ax.set_xscale("log")
         ax.set_xlim(low, high)

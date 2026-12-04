@@ -51,7 +51,7 @@ def verify_matched(text):
             check((area, delay, time) == tuple(D(row[key]) for key in ("area", "delay", "runtime_ms")),
                   f"Changed numerical data: {repeat} {case} {method}")
 
-def main():
+def main(*, known_bib_warnings=()):
     pdf_text = read(BUILD / "main.txt").rstrip("\n\f")
     pages = pdf_text.split("\f")
     headings = ("Complete Course Benchmark Results", "Four-Method Matched Case Tables",
@@ -72,7 +72,8 @@ def main():
     check("available in the authorized local edition" not in includes and "IfFileExists" not in includes,
           "Partial manuscript fallback")
     log = (BUILD / "main.log").read_text(encoding="utf-8", errors="replace")
-    bib_log = read(BUILD / "main.blg")
+    bib_log = "\n".join(line for line in read(BUILD / "main.blg").splitlines()
+                        if line not in known_bib_warnings)
     check(not re.search(r"undefined references|(?:Reference|Citation).*undefined|multiply.defined|Overfull \\[hv]box|^!",
                         log, re.I | re.M), "TeX log reports unresolved output issues")
     check(not re.search(r"^Warning--|There (?:was|were) .+ error message", bib_log, re.I | re.M),

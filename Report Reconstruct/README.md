@@ -1,11 +1,12 @@
-# Truth Table to Circuit — Review Gate 2R
+# Truth Table to Circuit
 
-[Complete ACM report (PDF)](report/main.pdf) · [Complete LaTeX source](report/main.tex) · [Reproduction instructions](REPRODUCIBILITY_WO02R.md)
+**Resource-Aware Multi-Output Synthesis and Timing Recovery**
 
-The comprehensive edition restores all thirteen inherited figures and the full four-method case appendix. The course-baseline analysis and case tables form a separate evidence layer. The original course repository and prior two review checkpoints remain in history.
+WO-03 provides the complete research and course-submission candidates for final team review. Both contain the full three-appendix manuscript.
 
-- [Completion and open review questions](audit/WO02R_COMPLETION_REPORT.md)
-- [Content reconciliation and figure inventory](audit/WO02R_CONTENT_RECONCILIATION.md)
-- [Mathematical preservation and finding resolution](audit/WO02R_FINDING_RESOLUTION.md)
-- [Build and visual inspection](audit/WO02R_BUILD_AUDIT.md)
-- [Publication manifest and input scope](audit/WO02R_PUBLICATION_MANIFEST.md)
+- [Final PDFs and build instructions](release/)
+- [Complete LaTeX source](report/)
+- [Individual page PNGs](review/page_previews/) and [four-page contact sheets](review/contact_sheets/)
+- [Final review audit](audit/WO03_COMPLETION_REPORT.md)
+- [Changed files and SHA-256 manifest](audit/WO03_SHA256.json)
+- [Canonical Gate 2R manuscript and evidence](https://github.com/Jincan-LI-HUB/Truth-Table-to-Circuit-Discrete-Math-Project/tree/bf7fc13381358e135a3b0bee1258fde7cb8a6137/Report%20Reconstruct)

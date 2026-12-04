@@ -1,9 +1,14 @@
 The empirical cumulative distribution in Fig.~\ref{fig:baseline-ecdf} shows the full distribution of matched repeat~1 ratios to the course baseline. At a horizontal value of one, its height is the share of cases at or below baseline. This threshold addresses frequency, whereas Fig.~\ref{fig:baselineprofile} shows the sizes of weighted and equal-log-weight comparisons. Table~\ref{tab:baseline-distrib} gives the denominators, central values, quartiles and signs by bank.
 
-\begin{figure}[!htbp]
-\centering\includegraphics[width=.50\textwidth]{B2_casewise_ecdf.pdf}
+\noindent\begin{minipage}[t]{.49\textwidth}\hrule height 0pt
+\captionsetup{type=figure}
+\centering\includegraphics[width=\linewidth]{B2_casewise_ecdf.pdf}
 \caption{Empirical cumulative distributions of casewise course-baseline ratios. Metric-specific logarithmic axes preserve resolution around equality. The V1 and V2 runtime curves compare recorded runs with an external baseline of undocumented execution conditions.}
 \Description{Four empirical distribution panels show the normalized area, delay, runtime and area-delay product for V1 and V2. Each metric has its own logarithmic scale.}
 \label{fig:baseline-ecdf}
-\end{figure}
+\end{minipage}\hfill%
+\begin{minipage}[t]{.49\textwidth}\hrule height 0pt
+\setlength{\tabcolsep}{3.5pt}
+\renewenvironment{table}[1][]{\par\captionsetup{type=table}}{\par}
 \input{wo02r_baseline_distributions.tex}
+\end{minipage}\par

@@ -601,11 +601,21 @@ z
      <use xlink:href="#m7fd6480f13" x="408.744317" y="170.139389" style="fill: #d0e3db; stroke: #253746; stroke-width: 0.55"/>
     </g>
    </g>
+   <g id="patch_8">
+    <path d="M 468.590074 20.020304 
+Q 473.032374 22.193278 477.474675 24.366252 
+" style="fill: none; stroke: #637481; stroke-width: 0.65; stroke-linecap: round"/>
+   </g>
    <g id="text_34">
-    <text style="font-size: 7px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #253746" x="472.168606" y="18.684002" transform="rotate(-0 472.168606 18.684002)">S2-013</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #253746" x="468.168606" y="15.684002" transform="rotate(-0 468.168606 15.684002)">S2-013</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 297.580528 150.605528 
+Q 292.614162 147.944732 287.647796 145.283935 
+" style="fill: none; stroke: #637481; stroke-width: 0.65; stroke-linecap: round"/>
    </g>
    <g id="text_35">
-    <text style="font-size: 7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #253746" x="292.004185" y="153.867586" transform="rotate(-0 292.004185 153.867586)">S1-023</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #253746" x="297.004185" y="158.867586" transform="rotate(-0 297.004185 158.867586)">S1-023</text>
    </g>
    <g id="text_36">
     <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #253746" x="275.061539" y="9.07899" transform="rotate(-0 275.061539 9.07899)">B   Absolute and relative savings</text>

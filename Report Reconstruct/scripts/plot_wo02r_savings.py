@@ -37,10 +37,11 @@ def main():
     scale.set_yticks([-1000, 0, 1000, 10000, 100000], labels=["−1,000", "0", "1,000", "10,000", "100,000"])
     most_units = max(rows, key=lambda row: row[1])
     worst_ratio = min(rows, key=lambda row: row[1]/row[2])
-    for (case, saving, baseline), offset, align in ((most_units, (-8, 7), "right"),
-                                                     (worst_ratio, (7, -10), "left")):
+    for (case, saving, baseline), offset, align in ((most_units, (-12, 10), "right"),
+                                                     (worst_ratio, (12, -15), "left")):
         scale.annotate(case, (100*saving/baseline, saving), xytext=offset, textcoords="offset points",
-                       ha=align, color=INK, fontsize=7)
+                       ha=align, color=INK, fontsize=7,
+                       arrowprops=dict(arrowstyle="-", color=LINE, lw=.65, shrinkA=2, shrinkB=3))
     scale.legend(loc="lower right")
     scale.set_title("B   Absolute and relative savings", loc="left", weight="bold")
     for axes in (rank, scale):

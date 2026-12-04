@@ -1,0 +1,62 @@
+{
+  "pdf_sha256": "179733fcca9f1bb2671236299ff192e289ad5ee6081d4d856e90457dce3be7a5",
+  "pages": 24,
+  "references_start_page": 17,
+  "composition": {
+    "Main narrative and references": [
+      1,
+      17
+    ],
+    "Appendix A: complete course results": [
+      18,
+      19
+    ],
+    "Appendix B: complete four-method matched results": [
+      20,
+      23
+    ],
+    "Appendix C: baseline distributions": [
+      24,
+      24
+    ]
+  },
+  "preview_dpi": 150,
+  "editions": [
+    "UFUG2106_Stage2_Report_Research.pdf",
+    "UFUG2106_Stage2_Report_Submission_Candidate.pdf"
+  ],
+  "page_previews": [
+    "page-01.png",
+    "page-02.png",
+    "page-03.png",
+    "page-04.png",
+    "page-05.png",
+    "page-06.png",
+    "page-07.png",
+    "page-08.png",
+    "page-09.png",
+    "page-10.png",
+    "page-11.png",
+    "page-12.png",
+    "page-13.png",
+    "page-14.png",
+    "page-15.png",
+    "page-16.png",
+    "page-17.png",
+    "page-18.png",
+    "page-19.png",
+    "page-20.png",
+    "page-21.png",
+    "page-22.png",
+    "page-23.png",
+    "page-24.png"
+  ],
+  "contact_sheets": [
+    "pages-01-04.png",
+    "pages-05-08.png",
+    "pages-09-12.png",
+    "pages-13-16.png",
+    "pages-17-20.png",
+    "pages-21-24.png"
+  ]
+}
